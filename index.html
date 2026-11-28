@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة اللغة العربية التفاعلية | الصف الثاني الإعدادي الأزهري</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خطوط Cairo و Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- مكتبة Confetti للاحتفالات -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- مكتبة Tone.js للمؤثرات الصوتية -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        quran: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .quran-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.1;
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .islamic-pattern {
+            background-image: radial-gradient(#047857 0.75px, transparent 0.75px), radial-gradient(#047857 0.75px, #ecfdf5 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #059669;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+    <!-- شريط التنقل العلوي -->
+    <header id="main-header" class="hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showLessonsView()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center shadow-md">
+                    <i class="fas fa-feather-pointed text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg text-emerald-950 leading-tight">اللغة العربية (شرح الأزهرية الجديد)</h1>
+                    <p class="text-xs text-slate-500 font-semibold">الصف الثاني الإعدادي الأزهري • الفصل الدراسي الأول</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div class="hidden md:flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+                    <i class="fas fa-user-graduate text-emerald-700"></i>
+                    <span id="header-student-info" class="text-sm font-bold text-emerald-950"></span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-200" title="مجموع النقاط المكتسبة">
+                    <i class="fas fa-star text-amber-500"></i>
+                    <span id="header-total-points" class="text-sm font-extrabold text-amber-800">0</span>
+                </div>
+                <button onclick="toggleSound()" id="sound-toggle-btn" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer" title="تشغيل/كتم الصوت">
+                    <i class="fas fa-volume-up text-emerald-600"></i>
+                </button>
+                <button onclick="showLessonsView()" id="back-to-lessons-btn" class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fas fa-th-large"></i>
+                    <span class="hidden sm:inline">قائمة الدروس</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 1. شاشة الترحيب وتسجيل الطالب -->
+    <section id="welcome-view" class="min-h-screen islamic-pattern flex items-center justify-center p-4">
+        <div class="max-w-xl w-full bg-white rounded-3xl shadow-2xl border border-emerald-100 overflow-hidden fade-in">
+            <div class="bg-gradient-to-l from-emerald-800 via-teal-800 to-cyan-900 p-8 text-center text-white relative overflow-hidden">
+                <div class="absolute -top-10 -left-10 w-36 h-36 bg-white/10 rounded-full blur-xl"></div>
+                <div class="absolute -bottom-10 -right-10 w-36 h-36 bg-amber-400/20 rounded-full blur-xl"></div>
+                <div class="w-20 h-20 mx-auto bg-white/15 backdrop-blur-md rounded-2xl flex items-center justify-center mb-4 border border-white/25 shadow-lg">
+                    <i class="fas fa-book-quran text-4xl text-amber-300"></i>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 text-xs font-bold mb-2 border border-amber-300/30">
+                    قطاع المعاهد الأزهرية • المنهج المطور ١٤٤٧هـ
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-black mb-2">منصة اللغة العربية التفاعلية</h1>
+                <p class="text-emerald-100 text-sm sm:text-base">
+                    النحو (شرح الأزهرية الجديد) • الصرف • المطالعة والنصوص • التعبير والإملاء
+                    <br>الصف الثاني الإعدادي الأزهري
+                </p>
+            </div>
+
+            <form id="student-form" onsubmit="handleStartLearning(event)" class="p-6 sm:p-8 space-y-5">
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 text-sm text-emerald-950 flex items-start gap-3">
+                    <i class="fas fa-sparkles text-amber-500 text-lg mt-0.5"></i>
+                    <p>مرحبًا بك في رحاب لغة الضاد! استعد لإتقان <strong>جميع فروع اللغة العربية (22 درسًا متكاملاً)</strong> في النحو، والصرف، والمطالعة والنصوص، وفنون الكتابة مع ملخصات شاملة وتدريبات الكتاب مصححة تلقائيًا.</p>
+                </div>
+
+                <div>
+                    <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                        <i class="fas fa-user text-emerald-600 ml-1"></i> اسم الطالب بالكامل
+                    </label>
+                    <input type="text" id="student-name" required placeholder="اكتب اسمك هنا (مثال: يوسف أحمد محمود)"
+                        class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 outline-none transition font-semibold text-slate-800">
+                </div>
+
+                <div>
+                    <label for="student-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+                        <i class="fas fa-chalkboard-user text-emerald-600 ml-1"></i> الفصل / المعهد الأزهري
+                    </label>
+                    <input type="text" id="student-class" required placeholder="مثال: ثانية إعدادي / أول"
+                        class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 outline-none transition font-semibold text-slate-800">
+                </div>
+
+                <div id="welcome-error" class="hidden text-rose-600 text-sm font-bold bg-rose-50 p-3 rounded-xl border border-rose-200"></div>
+
+                <button type="submit"
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-lg shadow-lg shadow-emerald-600/30 transform active:scale-[0.99] transition flex items-center justify-center gap-3 cursor-pointer">
+                    <span>ابدأ رحلة التفوق في العربية</span>
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 2. شاشة اختيار الدروس والفروع -->
+    <main id="lessons-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in">
+        <!-- بطاقة الترحيب والإحصائيات -->
+        <div class="bg-gradient-to-l from-emerald-900 via-teal-900 to-cyan-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <h2 id="welcome-banner-name" class="text-2xl sm:text-3xl font-black mb-2">أهلاً بك!</h2>
+                    <p class="text-emerald-100 text-sm sm:text-base max-w-2xl">
+                        اختر الفرع الذي تريد دراسته (النحو، الصرف، المطالعة والنصوص، أو فنون الكتابة)، راجع القواعد والملخص بدقة، ثم أجب عن تدريبات الكتاب لتنال أوسمة التفوق.
+                    </p>
+                </div>
+                <div class="grid grid-cols-3 gap-3 sm:gap-4 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15 text-center shrink-0">
+                    <div>
+                        <div id="stat-completed" class="text-2xl font-black text-amber-300">0/22</div>
+                        <div class="text-xs text-emerald-100 font-semibold">درس مكتمل</div>
+                    </div>
+                    <div class="border-x border-white/15 px-3">
+                        <div id="stat-score" class="text-2xl font-black text-emerald-300">0</div>
+                        <div class="text-xs text-emerald-100 font-semibold">إجمالي الدرجات</div>
+                    </div>
+                    <div>
+                        <div id="stat-badges" class="text-2xl font-black text-sky-300">0</div>
+                        <div class="text-xs text-emerald-100 font-semibold">أوسمة التميز</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار تصفية فروع اللغة العربية الأربعة -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-6">
+            <button onclick="filterUnit('all')" id="tab-all" class="unit-tab active px-5 py-3 rounded-2xl font-bold text-sm transition shadow-sm bg-emerald-600 text-white cursor-pointer">
+                <i class="fas fa-layer-group ml-1.5"></i> جميع الدروس (22)
+            </button>
+            <button onclick="filterUnit('nahw')" id="tab-nahw" class="unit-tab px-5 py-3 rounded-2xl font-bold text-sm transition bg-white text-slate-700 hover:bg-sky-50 border border-slate-200 cursor-pointer">
+                <i class="fas fa-scale-balanced ml-1.5 text-sky-600"></i> القسم الأول: النحو (9)
+            </button>
+            <button onclick="filterUnit('sarf')" id="tab-sarf" class="unit-tab px-5 py-3 rounded-2xl font-bold text-sm transition bg-white text-slate-700 hover:bg-amber-50 border border-slate-200 cursor-pointer">
+                <i class="fas fa-gears ml-1.5 text-amber-600"></i> القسم الثاني: الصرف (7)
+            </button>
+            <button onclick="filterUnit('mutalaa')" id="tab-mutalaa" class="unit-tab px-5 py-3 rounded-2xl font-bold text-sm transition bg-white text-slate-700 hover:bg-emerald-50 border border-slate-200 cursor-pointer">
+                <i class="fas fa-book-open-reader ml-1.5 text-emerald-600"></i> القسم الثالث: المطالعة والنصوص (4)
+            </button>
+            <button onclick="filterUnit('kitaba')" id="tab-kitaba" class="unit-tab px-5 py-3 rounded-2xl font-bold text-sm transition bg-white text-slate-700 hover:bg-purple-50 border border-slate-200 cursor-pointer">
+                <i class="fas fa-pen-nib ml-1.5 text-purple-600"></i> القسم الرابع: فنون الكتابة والإملاء (2)
+            </button>
+        </div>
+
+        <!-- شبكة بطاقات الدروس -->
+        <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- يتم توليد البطاقات ديناميكيًا هنا -->
+        </div>
+    </main>
+
+    <!-- 3. شاشة الدرس الفردي (الجزء الأول: الملخص الشامل + الجزء الثاني: الاختبار التفاعلي) -->
+    <section id="lesson-detail-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in">
+        <!-- رأس الدرس -->
+        <div id="lesson-header-card" class="rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 bg-gradient-to-l from-emerald-700 to-teal-800">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                <span id="lesson-unit-badge" class="px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-xs font-extrabold"></span>
+                <span id="lesson-pages-badge" class="px-3 py-1 rounded-full bg-black/20 text-xs font-semibold"></span>
+            </div>
+            <h2 id="lesson-title" class="text-2xl sm:text-3xl font-black mb-2"></h2>
+            <p id="lesson-subtitle" class="text-white/90 text-sm sm:text-base"></p>
+        </div>
+
+        <!-- الجزء الأول: ملخص الدرس الشامل -->
+        <div id="lesson-summary-section" class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-6 sm:p-8 mb-10">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+                        <i class="fas fa-book-reader"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900">الجزء الأول: الخلاصة والقواعد والشرح الميسر</h3>
+                        <p class="text-xs text-slate-500 font-semibold">اقرأ الأمثلة والضوابط ونماذج الإعراب بتركيز قبل حل التدريبات</p>
+                    </div>
+                </div>
+                <a href="#quiz-section" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition">
+                    <span>انتقل للتدريبات</span>
+                    <i class="fas fa-arrow-down"></i>
+                </a>
+            </div>
+
+            <!-- محتوى الملخص المنسق -->
+            <div id="lesson-summary-content" class="space-y-6 text-slate-700 leading-relaxed">
+                <!-- يتم حقن محتوى الملخص هنا -->
+            </div>
+        </div>
+
+        <!-- الجزء الثاني: تدريبات الكتاب التفاعلية -->
+        <div id="quiz-section" class="bg-white rounded-3xl shadow-lg border-2 border-emerald-200 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900">الجزء الثاني: تدريبات الكتاب التفاعلية</h3>
+                        <p class="text-xs text-slate-500 font-semibold">كل سؤال بدرجتين • اختر الإجابة الصحيحة لكل سؤال</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200">
+                    <span class="text-xs font-bold text-slate-500">التقدم:</span>
+                    <div class="w-28 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="quiz-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="quiz-progress-text" class="text-xs font-extrabold text-emerald-700">0/0</span>
+                </div>
+            </div>
+
+            <!-- قائمة جميع الأسئلة في صفحة واحدة -->
+            <div id="questions-container" class="space-y-8">
+                <!-- يتم توليد جميع أسئلة الدرس هنا -->
+            </div>
+
+            <!-- تنبيه في حال وجود أسئلة غير مجابة -->
+            <div id="quiz-validation-msg" class="hidden mt-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-sm flex items-center gap-2">
+                <i class="fas fa-exclamation-circle text-lg"></i>
+                <span>يرجى الإجابة عن جميع الأسئلة أولاً قبل عرض النتيجة النهائية!</span>
+            </div>
+
+            <!-- زر إنهاء الاختبار وعرض النتيجة -->
+            <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-sm font-bold text-slate-600">
+                    الدرجة الحالية المكتسبة في هذا الدرس: <span id="live-lesson-score" class="text-emerald-600 text-lg font-black">0</span> درجة
+                </div>
+                <button onclick="finishLessonQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-base shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fas fa-trophy text-amber-300"></i>
+                    <span>عرض النتيجة النهائية للدرس</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. شاشة النتائج النهائية للدرس -->
+    <section id="results-view" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-10 fade-in">
+        <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 overflow-hidden text-center">
+            <div id="result-header-bg" class="bg-gradient-to-br from-emerald-700 via-teal-800 to-cyan-900 p-8 text-white relative">
+                <div id="result-stars" class="flex justify-center gap-2 text-3xl sm:text-4xl text-amber-300 mb-3">
+                    <!-- نجوم التقييم -->
+                </div>
+                <div id="result-badge" class="inline-block px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-xs font-extrabold mb-3 border border-white/30">
+                    وسام التميز اللغوي
+                </div>
+                <h2 id="result-motivation-title" class="text-2xl sm:text-3xl font-black mb-2">أحسنت يا بطل!</h2>
+                <p id="result-motivation-desc" class="text-emerald-100 text-sm sm:text-base max-w-lg mx-auto"></p>
+            </div>
+
+            <div class="p-6 sm:p-8">
+                <!-- بيانات الطالب والدرس -->
+                <div class="bg-slate-50 rounded-2xl p-4 mb-6 border border-slate-200/80 flex flex-wrap justify-around gap-4 text-sm">
+                    <div>
+                        <span class="text-slate-500 block text-xs">اسم الطالب</span>
+                        <strong id="res-student-name" class="text-slate-800 text-base"></strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block text-xs">الفصل / المعهد</span>
+                        <strong id="res-student-class" class="text-slate-800 text-base"></strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block text-xs">عنوان الدرس</span>
+                        <strong id="res-lesson-title" class="text-emerald-700 text-base"></strong>
+                    </div>
+                </div>
+
+                <!-- بطاقات الإحصائيات التفصيلية -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-blue-50 border border-blue-100 p-4 rounded-2xl">
+                        <div class="text-xs font-bold text-blue-600 mb-1">إجمالي الأسئلة</div>
+                        <div id="res-total-q" class="text-2xl font-black text-blue-900">0</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl">
+                        <div class="text-xs font-bold text-emerald-600 mb-1">إجابات صحيحة</div>
+                        <div id="res-correct-q" class="text-2xl font-black text-emerald-900">0</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl">
+                        <div class="text-xs font-bold text-rose-600 mb-1">إجابات خاطئة</div>
+                        <div id="res-wrong-q" class="text-2xl font-black text-rose-900">0</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-100 p-4 rounded-2xl">
+                        <div class="text-xs font-bold text-amber-600 mb-1">النسبة المئوية</div>
+                        <div id="res-percentage" class="text-2xl font-black text-amber-900">0%</div>
+                    </div>
+                </div>
+
+                <!-- الدرجة النهائية -->
+                <div class="bg-gradient-to-l from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-2xl p-5 mb-8">
+                    <span class="text-sm font-bold text-emerald-900 block mb-1">الدرجة النهائية المستحقة (لكل سؤال درجتان)</span>
+                    <div class="text-4xl font-black text-emerald-700">
+                        <span id="res-score">0</span> <span class="text-xl text-slate-500">/ <span id="res-max-score">0</span></span>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم الثلاثة -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="reviewCurrentLesson()" class="py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fas fa-book-open"></i>
+                        <span>مراجعة الدرس</span>
+                    </button>
+                    <button onclick="retryCurrentLesson()" class="py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fas fa-redo"></i>
+                        <span>إعادة المحاولة</span>
+                    </button>
+                    <button onclick="showLessonsView()" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fas fa-th-large"></i>
+                        <span>اختيار درس آخر</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- إشعار التغذية الراجعة الفورية العائم -->
+    <div id="feedback-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden transform transition-all duration-300">
+        <div id="feedback-toast-box" class="px-6 py-3.5 rounded-2xl shadow-2xl font-extrabold text-sm sm:text-base flex items-center gap-3 border-2">
+            <i id="feedback-toast-icon" class="text-xl"></i>
+            <span id="feedback-toast-text"></span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. قاعدة بيانات منهج اللغة العربية (22 درسًا متكاملاً)
+        // مطابقة لكتاب (اللغة العربية - شرح الأزهرية الجديد) للصف الثاني الإعدادي الأزهري
+        // ==========================================
+        const UNITS_META = {
+            nahw: { name: "القسم الأول: النحو (شرح الأزهرية الجديد)", color: "sky", icon: "fa-scale-balanced", gradient: "from-sky-600 to-blue-700" },
+            sarf: { name: "القسم الثاني: الصرف (تيسير الصرف)", color: "amber", icon: "fa-gears", gradient: "from-amber-600 to-orange-700" },
+            mutalaa: { name: "القسم الثالث: المطالعة والنصوص", color: "emerald", icon: "fa-book-open-reader", gradient: "from-emerald-600 to-teal-700" },
+            kitaba: { name: "القسم الرابع: فنون الكتابة والإملاء", color: "purple", icon: "fa-pen-nib", gradient: "from-purple-600 to-indigo-700" }
+        };
+
+        const LESSONS_DATA = [
+            // ================= القسم الأول: النحو (9 دروس) =================
+            {
+                id: 1,
+                unit: "nahw",
+                title: "الفاعل وأقسامه وأحكامه",
+                pages: "ص 6 - 15",
+                desc: "تعريف الفاعل الصريح والمؤول، عدم تغير الفعل لإفراد الفاعل وتثنيته وجمعه، أحكام تأنيث الفعل، وأقسام الفاعل الظاهر (8) والمضمر (12).",
+                summary: [
+                    {
+                        heading: "أولاً: تعريف الفاعل وأحكامه الأساسية",
+                        points: [
+                            "<strong>تعريف الفاعل:</strong> هو الاسم الصريح أو المؤول بالصريح الذي سبقه فعل أو اسم يشبه الفعل على جهة وقوعه منه (مثل: انتصر الجيش) أو اتصافه به (مثل: انكسر المصباح).",
+                            "<strong>الفاعل المؤول بالصريح:</strong> مثل: <em>يسرني أن تجتهد</em> (أي: اجتهادك)، و<em>يعجبني ما صنعت</em> (أي: صنعك).",
+                            "<strong>توحيد الفعل:</strong> الفعل لا يختلف باختلاف فاعله إفرادًا وتثنية وجمعًا؛ فتقول: <em>حضر محمد، وحضر المحمدان، وحضر المحمدون</em>.",
+                            "<strong>تأنيث الفعل:</strong> تلحق الماضي تاء ساكنة في آخره (<em>حضرت فاطمة</em>)، والمضارع تاء متحركة في أوله (<em>تحضر فاطمة</em>). ويجب التأنيث إذا كان الفاعل اسمًا ظاهرًا حقيقي التأنيث متصلاً بالفعل أو ضميرًا يعود على مؤنث حقيقي أو مجازي."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: أقسام الفاعل (ظاهر ومضمر)",
+                        points: [
+                            "<strong>1. الفاعل الظاهر (8 أنواع):</strong> مفرد مذكر (محمد)، مفردة مؤنثة (فاطمة)، مثنى مذكر (المحمدان)، مثنى مؤنث (الفاطمتان)، جمع مذكر سالم (المحمدون)، جمع مؤنث سالم (الفاطمات)، جمع تكسير لمذكر (الطلاب)، جمع تكسير لمؤنث (الفواطم).",
+                            "<strong>2. الفاعل المضمر (12 نوعًا):</strong> اثنان للمتكلم (ذاكرتُ، ذاكرنَا)، وخمسة للمخاطب (ذاكرتَ، ذاكرتِ، ذاكرتُما، ذاكرتُم، ذاكرتُنَّ)، وخمسة للغائب (ذاكرَ، ذاكرَتْ، ذاكرَا، ذاكرُوا، ذاكرْنَ)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الآية المشتملة على فاعلين أحدهما مضمر، والآخر سبقه اسم يشبه الفعل:",
+                        options: [
+                            "قوله تعالى: ﴿رَبَّنَا أَخْرِجْنَا مِنْ هَذِهِ الْقَرْيَةِ الظَّالِمِ أَهْلُهَا﴾",
+                            "قوله تعالى: ﴿فَلَعَلَّكَ بَاخِعٌ نَفْسَكَ عَلَى آثَارِهِمْ﴾",
+                            "قوله تعالى: ﴿إِنَّهَا بَقَرَةٌ صَفْرَاءُ فَاقِعٌ لَوْنُهَا تَسُرُّ النَّاظِرِينَ﴾",
+                            "قوله تعالى: ﴿يَخْرُجُ مِنْ بُطُونِهَا شَرَابٌ مُخْتَلِفٌ أَلْوَانُهُ﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تخير الجملة المشتملة على فاعلين أحدهما مؤول بالصريح والآخر صريح:",
+                        options: [
+                            "يسرني أن يهتم أبناؤنا بالعلم النافع",
+                            "يدافع الأزهر الشريف عن قضايا الأمة",
+                            "ما زال نشاط رواق القرآن الكريم مضيئًا",
+                            "اتسم عمل بوابة الأزهر الإلكترونية بالشمولية"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: تخير الجملة المتضمنة فاعلين: أحدهما سبقه فعل وقع منه، والآخر سبقه فعل اتصف به:",
+                        options: [
+                            "عبر المصريون في السادس من أكتوبر قناة السويس، فتحطمت أسطورة العدو",
+                            "تلقى قائد ثورة ١٩١٩م سعد زغلول تعليمه في الأزهر الشريف",
+                            "إن تعددت الثقافات تنوعت الأفكار",
+                            "بالعلم ترتقي الأمم وتتقدم الشعوب"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: تخير الجملة المكونة من فاعلين أحدهما اسم مظهر، والآخر مضمر على الترتيب:",
+                        options: [
+                            "إن أخلص الصديقان نالا الأجر",
+                            "العاقل من يسلم بخطئه ويقر بالحق",
+                            "من احتفر بئرًا لأخيه وقع فيها",
+                            "إن صدقت النيات تحققت الآمال"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٥: ضع علامة (√) أو (×): الفعل الماضي تلحقه تاء متحركة في آخره إذا كان الفاعل مؤنثًا.",
+                        options: [
+                            "عبارة خاطئة (×) - بل تلحقه تاء ساكنة في آخره",
+                            "عبارة صحيحة (√)"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 2,
+                unit: "nahw",
+                title: "نائب الفاعل وأحكامه",
+                pages: "ص 16 - 23",
+                desc: "تعريف نائب الفاعل، التغييرات التي تطرأ على الفعل الماضي والمضارع واسم الفاعل عند بناء الفعل للمجهول، وأقسام نائب الفاعل.",
+                summary: [
+                    {
+                        heading: "أولاً: تعريف نائب الفاعل والتغييرات في عامله",
+                        points: [
+                            "<strong>تعريف نائب الفاعل:</strong> هو الاسم المرفوع الذي أُقيم مقام الفاعل بعد حذفه وأخذ أحكامه (الرفع، وتأنيث الفعل لتأنيثه، واتصاله بالفعل، وامتناع تقديمه عليه).",
+                            "<strong>تغيير الفعل الماضي:</strong> يُضم أوله ويُكسر ما قبل آخره تحقيقًا (نحو: <em>زُرِعَ الحقل</em>) أو تقديرًا (نحو: <em>بِيعَ المتاع</em>؛ وأصله بُيِعَ).",
+                            "<strong>تغيير الفعل المضارع:</strong> يُضم أوله ويُفتح ما قبل آخره تحقيقًا (نحو: <em>تُنْصَحُ ابنته</em>) أو تقديرًا (نحو: <em>يُطاعُ المعلم</em>؛ وأصله يُطْيَعُ).",
+                            "<strong>تغيير الاسم الشبيه بالفعل:</strong> تتحول صيغة اسم الفاعل إلى اسم المفعول تحقيقًا (نحو: <em>أمفهومٌ الدرسُ؟</em>) أو تقديرًا (نحو: <em>أجريحٌ سعيدٌ؟</em> بمعنى مجروح)."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: أقسام نائب الفاعل",
+                        points: [
+                            "ينقسم نائب الفاعل كالفاعل إلى قسمين: <strong>ظاهر</strong> (8 أنواع: مفرد ومثنى وجمع مذكر سالم ومؤنث سالم وتكسير للمذكر والمؤنث)، و<strong>مضمر</strong> (12 نوعًا: أُكرمتُ، أُكرمنا، أُكرمتَ... إلخ)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الآية المتضمنة مرفوعين أولهما نائب فاعل، وثانيهما فاعل ظاهر:",
+                        options: [
+                            "قوله تعالى: ﴿مَثَلُ الْجَنَّةِ الَّتِي وُعِدَ الْمُتَّقُونَ تَجْرِي مِن تَحْتِهَا الْأَنْهَارُ﴾",
+                            "قوله تعالى: ﴿وَغِيضَ الْمَاءُ وَقُضِيَ الْأَمْرُ وَاسْتَوَتْ عَلَى الْجُودِيِّ﴾",
+                            "قوله تعالى: ﴿وَلَا تُفْسِدُوا فِي الْأَرْضِ بَعْدَ إِصْلَاحِهَا﴾",
+                            "قوله تعالى: ﴿جَنَّاتِ عَدْنٍ مُّفَتَّحَةً لَّهُمُ الْأَبْوَابُ﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تخير الآية التي اشتملت على نائبين عن الفاعل أولهما اسم ظاهر وثانيهما مضمر:",
+                        options: [
+                            "قوله تعالى: ﴿ذَلِكَ يَوْمٌ مَّجْمُوعٌ لَّهُ النَّاسُ وَذَلِكَ يَوْمٌ مَّشْهُودٌ﴾",
+                            "قوله تعالى: ﴿فَاسْتَقِمْ كَمَا أُمِرْتَ وَمَن تَابَ مَعَكَ﴾",
+                            "قوله تعالى: ﴿فَالَّذِينَ هَاجَرُوا وَأُخْرِجُوا مِن دِيَارِهِمْ﴾",
+                            "قوله تعالى: ﴿إِنَّ الَّذِينَ كَفَرُوا يُنَادَوْنَ﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: تخير الجملة التي تضمنت نائبين عن الفاعل أولهما سبقه فعل وثانيهما سبقه اسم يشبه الفعل:",
+                        options: [
+                            "زُرِعت الحديقةُ المنسقةُ أشجارُها",
+                            "وُظِّفت القناطر لرفع الماء عن سطح النهر",
+                            "القرآن الكريم مقروءة آياته",
+                            "فُهِمت المسألة المستقيمة أجزاؤها"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: ضع علامة (√) أو (×): عند بناء الفعل الماضي لما لم يسم فاعله يُضم أوله ويُفتح ما قبل آخره.",
+                        options: [
+                            "عبارة خاطئة (×) - بل يُضم أوله ويُكسر ما قبل آخره (أما الفتح ففي المضارع)",
+                            "عبارة صحيحة (√)"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 3,
+                unit: "nahw",
+                title: "المبتدأ والخبر وأقسامهما",
+                pages: "ص 24 - 33",
+                desc: "تعريف المبتدأ والخبر، مطابقة الخبر للمبتدأ، أقسام المبتدأ (ظاهر ومضمر)، وأقسام الخبر (مفرد، جملة اسمية وفعلية، شبه جملة).",
+                summary: [
+                    {
+                        heading: "أولاً: تعريف المبتدأ والخبر والمطابقة",
+                        points: [
+                            "<strong>المبتدأ:</strong> اسم مرفوع مجرد عن العوامل اللفظية غير الزائدة للإسناد (وقد يُسبق بحرف جر زائد نحو: <em>هل من خالقٍ غير الله</em>). وينقسم إلى ظاهر (8 أنواع) ومضمر (12 نوعًا: أنا، نحن، أنت...).",
+                            "<strong>الخبر:</strong> اسم مرفوع أسند إلى المبتدأ ليتمم به فائدة الكلام. ويطابق المبتدأ إفرادًا وتثنية وجمعًا وتذكيرًا وتأنيثًا، إلا إذا كان المبتدأ جمعًا لغير العاقل فيجوز أن يكون خبره مفردًا مؤنثًا (<em>الشوارع نظيفة</em>)."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: أقسام الخبر",
+                        points: [
+                            "<strong>1. خبر مفرد:</strong> ما ليس جملة ولا شبه جملة، ولو كان مثنى أو جمعًا أو مضافًا (نحو: <em>الكتابان جديدان، المعلمون مخلصون</em>).",
+                            "<strong>2. خبر غير مفرد (4 أنواع):</strong> (أ) <strong>جملة اسمية</strong> (<em>الزهرة أوراقها ناضرة</em>)، (ب) <strong>جملة فعلية</strong> (<em>المؤدب يحبه زملاؤه</em>) - ويشترط في الجملتين وجود رابط يعود على المبتدأ - (ج) <strong>ظرف</strong> (<em>الطائر فوق الغصن</em>)، (د) <strong>جار ومجرور</strong> (<em>البركة في البكور</em>). وشبه الجملة يتعلق بمحذوف تقديره (استقر أو مستقر)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الآية المشتملة على مبتدأ مضمر وخبره جملة:",
+                        options: [
+                            "قوله تعالى: ﴿وَإِنْ هُمْ إِلَّا يَظُنُّونَ﴾",
+                            "قوله تعالى: ﴿إِنَّمَا اللَّهُ إِلَهٌ وَاحِدٌ﴾",
+                            "قوله تعالى: ﴿إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ وَالْمَسَاكِينِ﴾",
+                            "قوله تعالى: ﴿إِنْ هَذَا إِلَّا سِحْرٌ مُّبِينٌ﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تخير الجملة المتضمنة مبتدأ ظاهرًا خبره جملة اسمية:",
+                        options: [
+                            "الحديقة أشجارها منسقة",
+                            "الحديقة منسقة أشجارها",
+                            "الحديقة المنسقة الأشجار مثمرة",
+                            "الحديقة المثمرة منسقة الأشجار"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: تخير العبارة المشتملة على خبرين لمبتدأين أولهما جملة، وثانيهما شبه جملة:",
+                        options: [
+                            "الطالبان المجتهدان يؤديان الصلاة، وهما في المسجد",
+                            "الطلاب يتعاونون مع معلميهم في عمل الأنشطة",
+                            "البنات يساعدن أمهاتهن في أعمال المنزل",
+                            "الفلسطينيون يدافعون عن مقدساتهم، وهم صامدون"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: تخير الجملة المتضمنة خبرين لمبتدأين أولهما مفرد، وثانيهما جملة:",
+                        options: [
+                            "العلم هدفي، وهو يعلي من قدري",
+                            "الإسلام ديني، وهو مرجعيتي",
+                            "مصر وطني، وهي في دمي",
+                            "الأزهر معهدي، وهو موجهي"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 4,
+                unit: "nahw",
+                title: "كان وأخواتها (الأفعال الناسخة)",
+                pages: "ص 34 - 41",
+                desc: "عمل كان وأخواتها، تقسيمها من حيث شروط العمل (بلا شرط، بشرط نفي أو شبهه، بشرط ما المصدرية)، وتقسيمها من حيث التصرف والجمود.",
+                summary: [
+                    {
+                        heading: "أولاً: عمل كان وأخواتها وأقسامها من حيث العمل",
+                        points: [
+                            "<strong>عملها:</strong> أفعال ناسخة ناقصة تدخل على المبتدأ والخبر فترفع المبتدأ (اسمها) وتنصب الخبر (خبرها)، وعددها 13 فعلاً.",
+                            "<strong>1. ما يعمل بلا شرط (8 أفعال):</strong> كان، أمسى، أصبح، أضحى، ظل، بات، صار، ليس.",
+                            "<strong>2. ما يعمل بشرط تقدم نفي أو شبهه (4 أفعال):</strong> زال، انفك، فتئ، برح (تفيد الاستمرار).",
+                            "<strong>3. ما يعمل بشرط تقدم (ما) المصدرية الظرفية (فعل واحد):</strong> دام (لبيان المدة، نحو: <em>لا أسير ما دام الطريق مزدحمًا</em>)."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: أقسامها من حيث التصرف والجمود",
+                        points: [
+                            "<strong>1. متصرف تصرفًا كاملاً (7 أفعال):</strong> يأتي منها الماضي والمضارع والأمر (كان، أمسى، أصبح، أضحى، ظل، بات، صار).",
+                            "<strong>2. متصرف تصرفًا ناقصًا (4 أفعال):</strong> يأتي منها الماضي والمضارع فقط (زال، انفك، فتئ، برح).",
+                            "<strong>3. جامد لا يتصرف أبدًا (فعلان):</strong> ملازم للماضي (ليس، دام)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الجملة المشتملة على فعلين ناسخين أولهما متصرف تصرفًا كاملاً، وثانيهما متصرف تصرفًا ناقصًا:",
+                        options: [
+                            "كانت الحضارة المصرية رافدًا من روافد المعرفة، وما زالت مجالاً للبحث",
+                            "ما فتئ الأزهر ملتقى للعلماء الذين أصبحوا مصابيح هداية",
+                            "كن على يقين بأن الحق ناصع لتصبح مطمئنًا",
+                            "ما زال الحارس أمينًا ما دام متمسكًا بالمبادئ"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تخير العبارة المتضمنة فعلين ناسخين أولهما يعمل بشرط، وثانيهما يعمل دون شرط:",
+                        options: [
+                            "ما زال الأزهر يشارك في بناء النهضة العلمية حتى أضحى منارة للعلم",
+                            "ظل الفلسطينيون يدافعون عن قضيتهم حتى أصبحت راسخة",
+                            "أمسيت آمنًا في سربي ما دمت مؤديًا الحقوق",
+                            "ما زلت مفيدًا لمجتمعي ما دمت متمسكًا بالعلم"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: تخير العبارة المكونة من فعلين ناسخين خبر أولهما مفرد، وخبر ثانيهما شبه جملة:",
+                        options: [
+                            "كن ذا بر بوالديك لتصبح من الفائزين",
+                            "ما زلنا نقاوم الفساد في المجتمع لنكون متقدمين",
+                            "كانت مصر منبعًا للحضارات، وما زالت تمد العالم بالخبرات",
+                            "ستظل سيناء عروسًا بدوية ما دام أهلها مخلصين"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: تخير الجملة التي اشتملت على فعل ناسخ يفيد التحول من حال إلى حال:",
+                        options: [
+                            "صار الدقيق خبزًا",
+                            "أصبحت الشمس مشرقة",
+                            "ما زال الجو صحوًا",
+                            "بات الصديقان متحابين"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 5,
+                unit: "nahw",
+                title: "كاد وأخواتها (أفعال المقاربة والرجاء والشروع)",
+                pages: "ص 42 - 48",
+                desc: "عمل كاد وأخواتها، شرط كون خبرها جملة فعلية فعلها مضارع، أقسامها الثلاثة من حيث المعنى، وأحوال اقتران خبرها بـ (أن).",
+                summary: [
+                    {
+                        heading: "أولاً: عملها وأقسامها من حيث المعنى",
+                        points: [
+                            "<strong>عملها:</strong> أفعال ناسخة تعمل عمل (كان) فترفع المبتدأ وتنصب الخبر، ويشترط في خبرها أن يكون <strong>جملة فعلية فعلها مضارع</strong> في محل نصب.",
+                            "<strong>1. أفعال المقاربة (تدل على قرب وقوع الخبر):</strong> كاد، كرب، أوشك.",
+                            "<strong>2. أفعال الرجاء (تدل على رجاء وقوع الخبر المحبوب):</strong> حرى، اخلولق، عسى.",
+                            "<strong>3. أفعال الشروع (تدل على البدء في الخبر):</strong> أنشأ، طفق، علق، جعل، أخذ، قام، هلهل، هب."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: حكم اقتران خبرها بـ (أن)",
+                        points: [
+                            "<strong>يقل اقترانه بأن:</strong> مع (كاد، وكرب) نحو: <em>كادت الشمس تشرق</em>.",
+                            "<strong>يغلب (يكثر) اقترانه بأن:</strong> مع (عسى، وأوشك) نحو: <em>أوشك الغمام أن ينقشع</em>.",
+                            "<strong>يجب اقترانه بأن:</strong> مع (حرى، واخلولق) نحو: <em>اخلولقت السماء أن تمطر</em>.",
+                            "<strong>يمتنع اقترانه بأن:</strong> مع جميع <strong>أفعال الشروع</strong> (لأنها تدل على الحال و(أن) للاستقبال) نحو: <em>طفق الجيشان يتحركان</em>."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير النص الذي يشتمل على فعل يدل على قرب وقوع الخبر:",
+                        options: [
+                            "قال تعالى: ﴿تَكَادُ السَّمَاوَاتُ يَتَفَطَّرْنَ مِنْهُ﴾",
+                            "قال تعالى: ﴿وَطَفِقَا يَخْصِفَانِ عَلَيْهِمَا مِن وَرَقِ الْجَنَّةِ﴾",
+                            "قال الشاعر: عسى الكرب الذي أمسيت فيه يكون وراءه فرج قريب",
+                            "قال الشاعر: أراك علقت تظلم من أجرنا"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تخير الجملة المتضمنة فعلاً ناسخًا يجب اقتران خبره بـ (أن):",
+                        options: [
+                            "اخلولق المذنب أن يتوب",
+                            "عسى الضيق أن ينفرج",
+                            "يوشك المريض أن يبرأ",
+                            "كادت الشمس أن تغيب"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: الفعلان اللذان ينتميان إلى مجموعة واحدة في الدلالة، وفي حكم اقتران خبرهما بـ (أن):",
+                        options: [
+                            "(كرب - كاد)",
+                            "(أنشأ - حرى)",
+                            "(حرى - كرب)",
+                            "(جعل - كاد)"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: تخير الجملة المشتملة على الفعل (أخذ) الذي لم يدل على الشروع (فعل تام):",
+                        options: [
+                            "أخذ الطالب الكتاب",
+                            "أخذت الأشجار تورق",
+                            "أخذ الجو يعتدل",
+                            "أخذ الطالب يذاكر"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 6,
+                unit: "nahw",
+                title: "(ما) الحجازية العاملة عمل ليس",
+                pages: "ص 49 - 53",
+                desc: "عمل (ما) النافية عند أهل الحجاز وأهل تميم، والشروط الثلاثة لإعمال (ما) الحجازية عمل (ليس).",
+                summary: [
+                    {
+                        heading: "أحكام (ما) الحجازية وشروط إعمالها",
+                        points: [
+                            "<strong>عملها:</strong> حرف نفي ناسخ يعمل عمل (ليس) في لغة أهل الحجاز فقط؛ فيرفع المبتدأ (اسمها) وينصب الخبر (خبرها)، نحو: <em>ما هذا بشرًا</em>، <em>ما الشارع مزدحمًا</em>. أما عند بني تميم فهي مهملة.",
+                            "<strong>شروط إعمالها الثلاثة:</strong> (1) ألا يقترن اسمها بـ (إن) الزائدة، (2) ألا ينتقض نفي خبرها بـ (إلا)، (3) ألا يتقدم خبرها على اسمها.",
+                            "<strong>متى تهمل:</strong> إذا تخلف شرط أهملت وبقي ما بعدها مبتدأ وخبرًا مرفوعين، نحو: <em>ما إن الشارع مزدحمٌ</em>، <em>ما المطر إلا غزيرٌ</em>، <em>ما كثيفةٌ السحبُ</em>."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الآية المشتملة على (ما) الحجازية العاملة:",
+                        options: [
+                            "قال تعالى: ﴿مَّا هُنَّ أُمَّهَاتِهِمْ﴾",
+                            "قال تعالى: ﴿وَمَا عَلَيْنَا إِلَّا الْبَلَاغُ الْمُبِينُ﴾",
+                            "قال تعالى: ﴿وَمَا لِلظَّالِمِينَ مِنْ أَنصَارٍ﴾",
+                            "قال تعالى: ﴿كَانُوا قَلِيلًا مِّنَ اللَّيْلِ مَا يَهْجَعُونَ﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: أي مما يأتي ليس من شروط إعمال (ما) الحجازية؟",
+                        options: [
+                            "أن يكون اسمها وخبرها نكرتين",
+                            "ألا يقترن اسمها بـ (إن) الزائدة",
+                            "ألا ينتقض نفي خبرها بـ (إلا)",
+                            "ألا يتقدم خبرها على اسمها"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: (ما) التي بمعنى (ليس) عند بني تميم تكون:",
+                        options: [
+                            "مهملة",
+                            "عاملة عمل ليس",
+                            "عاملة عمل إن",
+                            "حرف جر"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: ما علامة إعراب خبر (ما) الحجازية في قولنا: (ما هن مهملاتٍ)؟",
+                        options: [
+                            "الكسرة نيابة عن الفتحة (لأنه جمع مؤنث سالم)",
+                            "الفتحة الظاهرة",
+                            "الضمة الظاهرة",
+                            "الألف"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 7,
+                unit: "nahw",
+                title: "إنَّ وأخواتها (الأحرف الناسخة)",
+                pages: "ص 54 - 60",
+                desc: "عمل إن وأخواتها، حصر الأحرف الناسخة الستة، معاني كل حرف، والفرق بين (إنَّ) المكسورة و(أنَّ) المفتوحة.",
+                summary: [
+                    {
+                        heading: "عمل إن وأخواتها ومعانيها",
+                        points: [
+                            "<strong>عملها:</strong> حروف ناسخة تدخل على الجملة الاسمية فتنصب المبتدأ (اسمها) وترفع الخبر (خبرها) - عكس عمل كان - وعددها ستة أحرف.",
+                            "<strong>معانيها:</strong> (1) <strong>إنَّ وأنَّ:</strong> للتوكيد (وإنَّ المكسورة تقع في أول الكلام، وأنَّ المفتوحة يسبقها كلام)، (2) <strong>كأنَّ:</strong> للتشبيه، (3) <strong>لكنَّ:</strong> للاستدراك، (4) <strong>ليت:</strong> للتمني (طلب المحبوب المستحيل أو البعيد الحصول)، (5) <strong>لعل:</strong> للترجي (طلب المحبوب القريب الحصول)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الآية التي لم تتضمن حرفًا ناسخًا (لأن «إنْ» فيها نافية بمعنى ما):",
+                        options: [
+                            "قال تعالى: ﴿إِنْ عَلَيْكَ إِلَّا الْبَلَاغُ﴾",
+                            "قال تعالى: ﴿إِنَّ وَلِيِّيَ اللَّهُ الَّذِي نَزَّلَ الْكِتَابَ﴾",
+                            "قال تعالى: ﴿إِنَّ أَوَّلَ بَيْتٍ وُضِعَ لِلنَّاسِ لَلَّذِي بِبَكَّةَ مُبَارَكًا﴾",
+                            "قال تعالى: ﴿إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تخير الآية المشتملة على ناسخين أولهما حرف وثانيهما فعل:",
+                        options: [
+                            "قال تعالى: ﴿قَالَتْ يَا لَيْتَنِي مِتُّ قَبْلَ هَذَا وَكُنتُ نَسْيًا مَّنسِيًّا﴾",
+                            "قال تعالى: ﴿ذَلِكَ الدِّينُ الْقَيِّمُ وَلَكِنَّ أَكْثَرَ النَّاسِ لَا يَعْلَمُونَ﴾",
+                            "قال تعالى: ﴿لَعَلِّي أَبْلُغُ الْأَسْبَابَ﴾",
+                            "قال تعالى: ﴿وَإِذْ نَتَقْنَا الْجَبَلَ فَوْقَهُمْ كَأَنَّهُ ظُلَّةٌ﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: تخير العبارة المتضمنة حرفًا ناسخًا خبره جملة فعلية:",
+                        options: [
+                            "ليت الشباب يعود يومًا",
+                            "إن المصريين هم الذين وضعوا التقويم القبطي",
+                            "كأنك شمس والملوك كواكب",
+                            "لعل الشجرتين مثمرتان"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: تخير الجملة المشتملة على حرف ناسخ خبره شبه جملة:",
+                        options: [
+                            "إن البركة في البكور",
+                            "عرفت أن العدل أساس الملك",
+                            "كأن الهلال قوس منير",
+                            "ليت هندًا أنجزتنا ما تعد"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 8,
+                unit: "nahw",
+                title: "(لا) النافية للجنس وأحوال اسمها",
+                pages: "ص 61 - 67",
+                desc: "عمل (لا) النافية للجنس، شروط عملها، وأحوال اسمها الثلاثة (المفرد المبني، المضاف المعرب، الشبيه بالمضاف المعرب).",
+                summary: [
+                    {
+                        heading: "أولاً: عملها وشروط إعمالها",
+                        points: [
+                            "<strong>عملها:</strong> تعمل عمل (إنَّ) فتنصب الاسم وترفع الخبر، وتفيد نفي الخبر عن جميع أفراد جنس اسمها.",
+                            "<strong>شروط عملها:</strong> (1) أن يكون اسمها وخبرها نكرتين، (2) ألا يتقدم خبرها على اسمها، (3) ألا يفصل بينها وبين اسمها فاصل، (4) أن تكون نافية للجنس لا للوحدة."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: أحوال اسم (لا) النافية للجنس",
+                        points: [
+                            "<strong>1. مفرد (ما ليس مضافًا ولا شبيهًا بالمضاف):</strong> يُبنى على ما يُنصب به في محل نصب؛ فيبنى على الفتح (<em>لا مجتهدَ نادمٌ</em>)، وعلى الياء (<em>لا مهملينِ ناجحان</em>)، وعلى الكسر (<em>لا ممرضاتِ قاسياتٌ</em>).",
+                            "<strong>2. مضاف إلى نكرة:</strong> يُعرب منصوبًا (<em>لا طالبَ علمٍ محتقرٌ</em>).",
+                            "<strong>3. شبيه بالمضاف (ما اتصل به شيء من تمام معناه):</strong> يُعرب منصوبًا منونًا (<em>لا كريمًا خلقُه مكروهٌ</em>، <em>لا ساعيًا في الخير مذمومٌ</em>)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الآية التي لم تشتمل على (لا) النافية للجنس (لإهمالها بتقدم الخبر):",
+                        options: [
+                            "قال تعالى: ﴿لَا فِيهَا غَوْلٌ وَلَا هُمْ عَنْهَا يُنزَفُونَ﴾",
+                            "قال تعالى: ﴿لَا تَثْرِيبَ عَلَيْكُمُ الْيَوْمَ﴾",
+                            "قال تعالى: ﴿قَالَ لَا عَاصِمَ الْيَوْمَ مِنْ أَمْرِ اللَّهِ إِلَّا مَن رَّحِمَ﴾",
+                            "قال تعالى: ﴿لَا ظُلْمَ الْيَوْمَ إِنَّ اللَّهَ سَرِيعُ الْحِسَابِ﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تخير الجملة المتضمنة اسم (لا) النافية للجنس المبني:",
+                        options: [
+                            "لا فاهمينَ مهملون",
+                            "لا فاهمي دروسهم مهملون",
+                            "لا فاهمين لدروسهم مهملون",
+                            "لا فاهمًا درسه مهمل"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: تخير العبارة المتضمنة (لا) النافية للجنس العاملة:",
+                        options: [
+                            "لا جنديَّ تاركٌ ميدانه",
+                            "لا في النبوغ حظ لكسلان ولا نصيب",
+                            "لا أحب أن أكون ظالمًا",
+                            "لا محمد ولا خالد قائم"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: الشرط الذي تتفق فيه (ما) الحجازية و(لا) النافية للجنس حالة إعمالهما:",
+                        options: [
+                            "ألا يتقدم الخبر على الاسم",
+                            "أن يكون الاسم والخبر نكرتين",
+                            "ألا ينتقض نفي الخبر بإلا",
+                            "ألا يقترن الاسم بـ (إن) الزائدة"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 9,
+                unit: "nahw",
+                title: "ظنَّ وأخواتها (أفعال الرجحان واليقين)",
+                pages: "ص 68 - 73",
+                desc: "عمل ظن وأخواتها في نصب المبتدأ والخبر مفعولين، وتقسيمها إلى أفعال تفيد ترجيح حصول الخبر وأفعال تفيد تيقن حصول الخبر.",
+                summary: [
+                    {
+                        heading: "عمل ظن وأخواتها وأقسامها",
+                        points: [
+                            "<strong>عملها:</strong> أفعال ناسخة تدخل على المبتدأ والخبر فتنصبهما معًا على أنهما مفعولان لها (المبتدأ مفعول أول، والخبر مفعول ثانٍ)، ويعمل مضارعها وأمرها عمل الماضي.",
+                            "<strong>1. أفعال تفيد ترجيح حصول الخبر (الرجحان):</strong> ظنَّ، حَسِبَ، زَعَمَ، خَالَ (نحو: <em>ظننتُ الفرجَ قريبًا</em>).",
+                            "<strong>2. أفعال تفيد تيقن حصول الخبر (اليقين):</strong> عَلِمَ، رَأَى، وَجَدَ (نحو: <em>علمتُ الصديقَ وفيًّا</em>).",
+                            "<strong>تنبيه:</strong> يُلحق بها في العمل أفعال تفيد اليقين أو الرجحان أو التحويل، مثل: (ألفى، تعلَّم، درى، جعل، اتخذ، عدَّ، هَبْ)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الآية المشتملة على فعل ناسخ يفيد ترجيح حصول الخبر، ومفعوله الأول ضمير:",
+                        options: [
+                            "قال تعالى: ﴿وَتَحْسَبُونَهُ هَيِّنًا وَهُوَ عِندَ اللَّهِ عَظِيمٌ﴾",
+                            "قال تعالى: ﴿إِنَّا وَجَدْنَاهُ صَابِرًا﴾",
+                            "قال تعالى: ﴿وَوَجَدَكَ ضَالًّا فَهَدَى﴾",
+                            "قال تعالى: ﴿فَإِنْ عَلِمْتُمُوهُنَّ مُؤْمِنَاتٍ﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تخير الجملة المتضمنة فعلاً ناسخًا يفيد تيقن حصول الخبر ومعمولاه اسمان ظاهران:",
+                        options: [
+                            "عَلِمْتُ البرَّ سبيلَ المحبة",
+                            "ظن الطيار النهر قناة",
+                            "خلتك ناجحًا",
+                            "حَسِبْتُ حقيقة هذا الأمر واضحة"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: أكمل بما هو مناسب: زعمتُ ...............",
+                        options: [
+                            "الطالبينِ مجتهدينِ",
+                            "الطالبانِ مجتهدانِ",
+                            "الطالبانِ مجتهدينِ",
+                            "الطالبينِ مجتهدانِ"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: الفعلان اللذان يدلان على ترجيح حصول الخبر:",
+                        options: [
+                            "خال - حسب",
+                            "ظن - علم",
+                            "حسب - رأى",
+                            "زعم - وجد"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+
+            // ================= القسم الثاني: الصرف (7 دروس) =================
+            {
+                id: 10,
+                unit: "sarf",
+                title: "مبادئ علم الصرف والحرف الأصلي والزائد",
+                pages: "ص 75 - 82",
+                desc: "تعريف الصرف لغة واصطلاحًا، ثمرته، موضوعه (ما يدخله وما لا يدخله)، واضعه، والفرق بين الحرف الأصلي والحرف الزائد.",
+                summary: [
+                    {
+                        heading: "أولاً: علم الصرف وموضوعه وواضعه",
+                        points: [
+                            "<strong>الصرف لغةً:</strong> التغيير والتحويل. <strong>واصطلاحًا:</strong> تغيير في بنية الكلمة وأصولها ينتج عنه تغير في الصيغة والمعنى.",
+                            "<strong>موضوعه:</strong> يدخل <strong>الأسماء المعربة</strong> و<strong>الأفعال المتصرفة</strong> فقط. ولا يدخل الأسماء المبنية (هذا، الذي)، ولا الأفعال الجامدة (نعم، بئس، عسى)، ولا الحروف (من، إلى).",
+                            "<strong>واضعه:</strong> أول من أفرد مسائل الصرف بالتأليف هو <strong>معاذ بن مسلم الهَرَّاء</strong>."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: الحرف الأصلي والحرف الزائد",
+                        points: [
+                            "<strong>الحرف الأصلي:</strong> ما يبقى في كل تصاريف الكلمة ولا يُحذف إلا لعلة تصريفية (كالعين واللام والميم في: <em>علم، عالم، معلوم</em>)، وقد يحذف لعلة كالواو في <em>يقف</em> (أصلها يوقف).",
+                            "<strong>الحرف الزائد:</strong> ما يزيد على أصول الكلمة ويصح حذفه في بعض تصاريفها دون علة تصريفية (كالألف في <em>عالم</em>، والميم والواو في <em>معلوم</em>)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: أُفردت مسائل علم الصرف بالبحث والتأليف على يد:",
+                        options: [
+                            "مُعَاذ بن مُسْلِم الهَرَّاء",
+                            "الخليل بن أحمد الفراهيدي",
+                            "أبي الأسود الدؤلي",
+                            "أبي الفتح بن جني"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: موضوع علم الصرف هو:",
+                        options: [
+                            "الفعل المتصرف، والاسم المعرب",
+                            "الفعل الجامد، والاسم المبني",
+                            "الفعل الجامد، والاسم المعرب",
+                            "الاسم المبني، والفعل المعرب"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: لا يدخل علم الصرف في مثل:",
+                        options: [
+                            "(هذا - عسى)",
+                            "(محمد - قام)",
+                            "(خالد - يزيد)",
+                            "(قال - يدعو)"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: ما الحرف المحذوف لعلة صرفية من كلمة (يقف)؟",
+                        options: [
+                            "الواو (أصلها: يَوْقِف)",
+                            "الألف",
+                            "الهمزة",
+                            "الياء"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 11,
+                unit: "sarf",
+                title: "نوعا الزيادة وأشهر أدلة الزيادة",
+                pages: "ص 83 - 89",
+                desc: "نوعا الزيادة (بالتضعيف، وبحروف سألتمونيها)، وأشهر أدلة الزيادة الخمسة في الكلمات.",
+                summary: [
+                    {
+                        heading: "أولاً: نوعا الزيادة",
+                        points: [
+                            "<strong>1. الزيادة بالتضعيف (تكرير حرف من أصول الكلمة):</strong> إما بتضعيف عين الكلمة (مثل: <em>قَطَّعَ، قَوَّمَ</em>) أو تضعيف لام الكلمة (مثل: <em>شَمْلَلَ، جَلْبَبَ</em>).",
+                            "<strong>2. الزيادة بحرف من حروف (سألتمونيها / هناء وتسليم):</strong> مثل: <em>حاسب، استغفر، انطلق، تنافس</em>."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: أشهر أدلة الزيادة الخمسة",
+                        points: [
+                            "<strong>1. سقوط الحرف من الأصل:</strong> كسقوط ألف (عالم) من أصلها (عَلِمَ).",
+                            "<strong>2. سقوط الحرف من الفرع:</strong> كسقوط ألف (كتاب) وواو (عمود) في الجمع (كُتُب، أعمدة).",
+                            "<strong>3. سقوط الحرف في بعض استعمالات الكلمة:</strong> كالياء في (أيْطَل وإطْل) والنون في (حَنْظَل وحَظِل).",
+                            "<strong>4. عدم وجود النظير في الأوزان العربية:</strong> كنون (قَرَنْفُل)؛ إذ ليس في الخماسي المجرد وزن (فَعَلُّل).",
+                            "<strong>5. دلالة الحرف على معنى:</strong> كأحرف المضارعة (أنيت)، وألف اسم الفاعل (ناصح)، وهمزة وسين وتاء الطلب (استخلص)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: كلمة ﴿وَقَطَّعْنَاهُمُ﴾ مزيدة بتضعيف:",
+                        options: [
+                            "عين الكلمة (الطاء)",
+                            "فاء الكلمة",
+                            "لام الكلمة",
+                            "الألف والنون"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: كلمة (تنافس) مزيدة بـ:",
+                        options: [
+                            "التاء، والألف",
+                            "النون، والسين",
+                            "التاء، والنون",
+                            "السين، والألف"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: يُستدل على زيادة الحرف عند سقوطه من فرعه (الجمع) في مثل:",
+                        options: [
+                            "عمود (وجمعه: أعمدة)",
+                            "قرنفل",
+                            "شارك",
+                            "استخلص"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: أي مما يأتي ليس من أدلة الزيادة؟",
+                        options: [
+                            "سقوط الحرف لعلة صرفية",
+                            "سقوط الحرف من الأصل",
+                            "سقوط الحرف من الفرع",
+                            "سقوط الحرف في بعض الاستعمالات"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 12,
+                unit: "sarf",
+                title: "الفعل من حيث التجرد والزيادة وأبواب الثلاثي المجرد",
+                pages: "ص 90 - 100",
+                desc: "المجرد الثلاثي والرباعي، المزيد الثلاثي والرباعي، أبواب الثلاثي المجرد الستة مع مضارعه، وخصائص الفعل الثلاثي.",
+                summary: [
+                    {
+                        heading: "أولاً: المجرد والمزيد وأبواب الثلاثي المجرد الستة",
+                        points: [
+                            "<strong>المجرد:</strong> ما كانت حروفه كلها أصلية، وهو <strong>ثلاثي</strong> (نَصَرَ، فَهِمَ) و<strong>رباعي</strong> (زَخْرَفَ، حَصْحَصَ). <strong>والمزيد:</strong> مزيد الثلاثي ومزيد الرباعي (أقصى ما يصل إليه الفعل المزيد 6 أحرف).",
+                            "<strong>أبواب الثلاثي المجرد الستة:</strong> (1) فَعَلَ يَفْعُلُ (نَصَرَ يَنْصُرُ)، (2) فَعَلَ يَفْعِلُ (ضَرَبَ يَضْرِبُ)، (3) فَعَلَ يَفْعَلُ (فَتَحَ يَفْتَحُ - وشرطه حرف حلق في عينه أو لامه)، (4) فَعِلَ يَفْعَلُ (فَرِحَ يَفْرَحُ)، (5) فَعِلَ يَفْعِلُ (حَسِبَ يَحْسِبُ)، (6) فَعُلَ يَفْعُلُ (كَرُمَ يَكْرُمُ - ولا يكون إلا لازمًا للغرائز)."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: خصائص الفعل الثلاثي مفتوح العين",
+                        points: [
+                            "إذا كان <strong>ناقصًا يائيًا أو أجوف يائيًا</strong> أو <strong>مثالاً واويًا</strong>: جاء من باب (ضَرَبَ يَضْرِبُ) نحو: <em>قضى يقضي، سار يسير، وصف يصف</em>.",
+                            "إذا كان <strong>ناقصًا واويًا أو أجوف واويًا</strong>: جاء من باب (نَصَرَ يَنْصُرُ) نحو: <em>دنا يدنو، جار يجور</em>.",
+                            "إذا كان <strong>مضعفًا</strong>: فإن كان متعديًا فمن باب (نصر ينصر: <em>مدَّ يمدُّ</em>)، وإن كان لازمًا فمن باب (ضرب يضرب: <em>عفَّ يعفُّ</em>)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الآية المشتملة على الفعل الثلاثي المجرد:",
+                        options: [
+                            "قوله تعالى: ﴿وَوَرِثَ سُلَيْمَانُ دَاوُودَ﴾",
+                            "قوله تعالى: ﴿وَاللَّيْلِ إِذَا عَسْعَسَ﴾",
+                            "قوله تعالى: ﴿وَإِذَا الْقُبُورُ بُعْثِرَتْ﴾",
+                            "قوله تعالى: ﴿إِذَا زُلْزِلَتِ الْأَرْضُ زِلْزَالَهَا﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: الفعل الماضي مضموم العين (فَعُلَ) له مع مضارعه:",
+                        options: [
+                            "صورة واحدة (يَفْعُلُ)",
+                            "صورتان اثنتان",
+                            "ثلاث صور",
+                            "أربع صور"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: الماضي المفتوح العين إذا كان ناقصًا يائيًا أو أجوف يائيًا يكون من باب:",
+                        options: [
+                            "ضَرَبَ - يَضْرِبُ",
+                            "نَصَرَ - يَنْصُرُ",
+                            "حَسِبَ - يَحْسِبُ",
+                            "فَتَحَ - يَفْتَحُ"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: الماضي المفتوح العين إذا كان ناقصًا واويًا أو أجوف واويًا يكون من باب:",
+                        options: [
+                            "نَصَرَ - يَنْصُرُ",
+                            "فَتَحَ - يَفْتَحُ",
+                            "ضَرَبَ - يَضْرِبُ",
+                            "حَسِبَ - يَحْسِبُ"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 13,
+                unit: "sarf",
+                title: "أوزان الفعل الثلاثي المزيد وأوزان الفعل الرباعي",
+                pages: "ص 101 - 111",
+                desc: "أوزان الثلاثي المزيد بحرف (3)، وبحرفين (5)، وبثلاثة أحرف (4)، ووزن الرباعي المجرد وأوزان الرباعي المزيد.",
+                summary: [
+                    {
+                        heading: "أولاً: أوزان الفعل الثلاثي المزيد (12 وزنًا)",
+                        points: [
+                            "<strong>1. المزيد بحرف (3 أوزان):</strong> أَفْعَلَ (أحسن)، فَاعَلَ (شارك)، فَعَّلَ (صلَّى).",
+                            "<strong>2. المزيد بحرفين (5 أوزان):</strong> انْفَعَلَ (انطلق)، افْتَعَلَ (اعتمد)، افْعَلَّ (ابيضَّ)، تَفَاعَلَ (تصالح)، تَفَعَّلَ (تقدَّم).",
+                            "<strong>3. المزيد بثلاثة أحرف (4 أوزان):</strong> اسْتَفْعَلَ (استغفر)، افْعَوْعَلَ (اعشوشب)، افْعَوَّلَ (اجلوَّذ)، افْعَالَّ (احمارَّ)."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: أوزان الفعل الرباعي (المجرد والمزيد)",
+                        points: [
+                            "<strong>الرباعي المجرد (وزن واحد):</strong> فَعْلَلَ (زلزل، زخرف).",
+                            "<strong>الرباعي المزيد بحرف (وزن واحد):</strong> تَفَعْلَلَ (تدحرج، تبعثر).",
+                            "<strong>الرباعي المزيد بحرفين (وزنان):</strong> افْعَلَلَّ (اطمأنَّ، اشمأزَّ)، وافْعَنْلَلَ (احرنجم، افرنقع)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: من أوزان الثلاثي المزيد بحرفين:",
+                        options: [
+                            "انفعل - تفاعل",
+                            "افتعل - استفعل",
+                            "فعَّل - أفعل",
+                            "افعالَّ - افعلَّ"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: الجملة المشتملة على فعلين الأول مزيد بحرفين، والثاني مزيد بثلاثة أحرف:",
+                        options: [
+                            "ابتعد المؤمن عن أصدقاء السوء واستغفر الله",
+                            "إذا الرعاة اختلفوا فإن الذئب يتجرأ",
+                            "أحسن إلى الناس تستعبد قلوبهم",
+                            "كلما اجتهد الشباب ارتقت البلاد"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: تخير الفعْلين المزيدين بحرفين:",
+                        options: [
+                            "افرنقع - انطلق",
+                            "دحرج - اقشعر",
+                            "استغفر - اكفهر",
+                            "تدحرج - تستقل"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: تخير الأفعال المجردة جميعها:",
+                        options: [
+                            "دحرج - غلب - حصحص",
+                            "انطلق - اتجه - اتصل",
+                            "علم - استغفر - دحرج",
+                            "زلزل - عسعس - قطَّع"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 14,
+                unit: "sarf",
+                title: "الميزان الصرفي",
+                pages: "ص 112 - 118",
+                desc: "وظيفة الميزان الصرفي، اختيار مادة (ف ع ل)، كيفية وزن المجرد الثلاثي والرباعي والخماسي، ووزن المزيد وما حذف منه أو وقع فيه قلب مكاني.",
+                summary: [
+                    {
+                        heading: "قواعد الميزان الصرفي",
+                        points: [
+                            "<strong>وظيفته:</strong> رصد ما في أبنية الكلمات من حركات وسكنات وأصول وزوائد وتقديم وتأخير. واختيرت مادة (ف ع ل) لأن أقل الأصول ثلاثة أحرف ولشمول معناها.",
+                            "<strong>وزن المجرد:</strong> الثلاثي على (فَعَلَ) مع ضبط الفاء والعين، والرباعي بزيادة لام (فَعْلَلَ)، والخماسي (أسماء فقط) بزيادة لامين (فَعَلَّل كـ: سَفَرْجَل).",
+                            "<strong>وزن المزيد:</strong> إن كانت الزيادة بتكرير أصل كُرِّر ما يقابله في الميزان (قَدَّمَ: فَعَّلَ)، وإن كانت من حروف (سألتمونيها) نُزِّل الزائد بلفظه (استخرج: استفعل).",
+                            "<strong>وزن المحذوف والقلب المكاني:</strong> ما حُذف من أصول الكلمة يُحذف ما يقابله في الميزان (قُلْ: فُلْ، بِعْ: فِلْ، قِ: عِ). وما وقع فيه قلب مكاني يُقلب في الميزان (أَيِسَ من يَئِسَ: عَفِلَ)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الجملة المشتملة على كلمة وزنها (فُعول):",
+                        options: [
+                            "عيون موسى من المزارات الدينية في جنوب سيناء",
+                            "تعد مكتبة الإسكندرية صرحًا ثقافيًا شامخًا",
+                            "العالم المسلم جابر بن حيان علَّم العالم الكيمياء",
+                            "أنشئ السد العالي لحماية مصر من الفيضانات"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تخير الجملة المشتملة على كلمتين الأولى منهما على وزن (مُفتعِل) والثانية على وزن (فُعول):",
+                        options: [
+                            "أبو بكر الرازي هو مبتكر خيوط الجراحة",
+                            "أنشئ متحف الفن الإسلامي في القاهرة",
+                            "العالم الإسلامي الخوارزمي هو مؤسس علم الجبر",
+                            "يعد هرم سقارة أول هرم في تاريخ مصر"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: الفعلان المأخوذان من الأصل (وقي) الأول على وزن (يَعِلُ) والثاني على وزن (عِ):",
+                        options: [
+                            "المضارع والأمر (يَقِي - قِ)",
+                            "الماضي والمضارع",
+                            "المضارع والماضي",
+                            "الماضي والأمر"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: ضع علامة (√) أو (×): لا يكون المجرد الخماسي إلا اسمًا وعند وزنه تزاد لامان على أحرف الميزان.",
+                        options: [
+                            "عبارة صحيحة (√)",
+                            "عبارة خاطئة (×)"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 15,
+                unit: "sarf",
+                title: "تصريف الأفعال (صوغ المضارع والأمر)",
+                pages: "ص 119 - 127",
+                desc: "كيفية صوغ المضارع من الماضي وحركة حرف المضارعة، وكيفية صوغ فعل الأمر من المضارع وأحكام همزة الوصل والقطع فيه.",
+                summary: [
+                    {
+                        heading: "أولاً: صوغ الفعل المضارع",
+                        points: [
+                            "يُصاغ بزيادة أحد أحرف المضارعة (أنيت) في أول الماضي؛ <strong>مفتوحًا</strong> في الثلاثي والخماسي والسداسي (يَفهم، يَنطلق، يَستغفر)، و<strong>مضمومًا</strong> في الرباعي فقط (يُكرم، يُدحرج).",
+                            "غير الثلاثي المبدوء بغير التاء الزائدة يُكسر ما قبل آخره (يُكْرِم)، والمبدوء بتاء زائدة يُفتح ما قبل آخره (يَتَقَدَّم).",
+                            "الرباعي المهموز (أفعل) تُحذف همزته في المضارع (أحسن ← يُحسن)."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: صوغ فعل الأمر",
+                        points: [
+                            "يُصاغ من المضارع بحذف حرف المضارعة؛ فإن كان أول الباقي متحركًا نُطق به مباشرة (يقوم ← قُمْ، يتعلم ← تَعَلَّمْ).",
+                            "إن كان أول الباقي ساكنًا جئنا بهمزة وصل <strong>مكسورة</strong> (اسمع، اضرب، استغفر)، إلا في الثلاثي مضموم العين في المضارع فتكون همزة الوصل <strong>مضمومة</strong> (انْصُرْ، ادْعُ).",
+                            "المضارع المصاغ من الرباعي المهموز (يُكرم من أكرم) تُرد إليه همزة القطع المفتوحة في الأمر (أَكْرِمْ، أَخْلِصْ)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: الفعلان المضارعان المصاغان من الفعل الماضي بطريقة واحدة (كلاهما رباعي مضموم الأول):",
+                        options: [
+                            "يُخْلِصُ - يُكْرِمُ",
+                            "يَعِدُ - يُخْلِصُ",
+                            "يُخْلِصُ - يَضِلُّ",
+                            "يَعِدُ - يُكْرِمُ"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: فعال الأمر المصاغان من المضارع بطريقة واحدة:",
+                        options: [
+                            "اسعَ - اقضِ (كلاهما معتل الآخر حُذف حرف علته للبناء مع همزة وصل مكسورة)",
+                            "اسعَ - اضرب",
+                            "اقضِ - اكتب",
+                            "اقضِ - اضرب"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: ضع علامة (√) أو (×): عند صياغة المضارع من وزن (أفعل) تُحذف الهمزة ويُفتح حرف المضارعة.",
+                        options: [
+                            "عبارة خاطئة (×) - بل يُضم حرف المضارعة لأنه رباعي (يُكْرِم)",
+                            "عبارة صحيحة (√)"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: ضع علامة (√) أو (×): يُفتح حرف المضارعة في (يَعلم - يَنطلق - يَستغفر).",
+                        options: [
+                            "عبارة صحيحة (√)",
+                            "عبارة خاطئة (×)"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 16,
+                unit: "sarf",
+                title: "الفعل الجامد والمتصرف",
+                pages: "ص 128 - 133",
+                desc: "تعريف الجامد والمتصرف، أقسام الجامد (ما لزم الماضي، وما لزم الأمر)، وأقسام المتصرف (تام التصرف، وناقص التصرف).",
+                summary: [
+                    {
+                        heading: "أقسام الفعل الجامد والمتصرف",
+                        points: [
+                            "<strong>1. الفعل الجامد (ما لزم صورة واحدة):</strong> (أ) <strong>ما لزم صيغة الماضي:</strong> ليس، ما دام، عسى، حرى، اخلولق، أفعال الشروع، نعم، بئس، حبذا، ساء، أفعال التعجب، (ب) <strong>ما لزم صيغة الأمر:</strong> هَبْ (بمعنى ظن)، تَعَلَّمْ (بمعنى اعلم)، هاتِ، هَلُمَّ، تَعَالَ.",
+                            "<strong>2. الفعل المتصرف (ما لا يلزم صورة واحدة):</strong> (أ) <strong>تام التصرف:</strong> يأتي منه الماضي والمضارع والأمر (نصر، كتب)، (ب) <strong>ناقص التصرف:</strong> يأتي منه الماضي والمضارع فقط (ما زال، ما برح، ما فتئ، ما انفك، كاد، أوشك)، أو المضارع والأمر فقط (يَدَعُ ودَعْ، يَذَرُ وذَرْ)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تخير الآية المشتملة على فعلين أولهما ملازم لصيغة الماضي، والثاني متصرف تصرفًا تامًا:",
+                        options: [
+                            "قوله تعالى: ﴿فَعَسَى اللَّهُ أَن يَأْتِيَ بِالْفَتْحِ﴾",
+                            "قوله تعالى: ﴿مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَى﴾",
+                            "قوله تعالى: ﴿يَصْلَوْنَهَا فَبِئْسَ الْمِهَادُ﴾",
+                            "قوله تعالى: ﴿وَأَوْصَانِي بِالصَّلَاةِ وَالزَّكَاةِ مَا دُمْتُ حَيًّا﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تخير الآية المشتملة على فعلين أولهما مضارع متصرف تصرفًا تامًا، والآخر ملازم لصيغة الأمر:",
+                        options: [
+                            "قوله تعالى: ﴿قُلْ هَاتُوا بُرْهَانَكُمْ﴾",
+                            "قوله تعالى: ﴿قُلْ تَعَالَوْا أَتْلُ مَا حَرَّمَ رَبُّكُمْ عَلَيْكُمْ﴾",
+                            "قوله تعالى: ﴿وَلَا يَزَالُونَ مُخْتَلِفِينَ﴾",
+                            "قوله تعالى: ﴿وَالْقَائِلِينَ لِإِخْوَانِهِمْ هَلُمَّ إِلَيْنَا﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: تخير الآية المشتملة على فعلين مضارعين أولهما متصرف تصرفًا ناقصًا، والآخر متصرف تصرفًا تامًا:",
+                        options: [
+                            "قوله تعالى: ﴿يَكَادُ الْبَرْقُ يَخْطَفُ أَبْصَارَهُمْ﴾",
+                            "قوله تعالى: ﴿لَّيْسَ بِأَمَانِيِّكُمْ وَلَا أَمَانِيِّ أَهْلِ الْكِتَابِ﴾",
+                            "قوله تعالى: ﴿يَعْرِفُونَ نِعْمَتَ اللَّهِ ثُمَّ يُنكِرُونَهَا﴾",
+                            "قوله تعالى: ﴿لِمَ تَقُولُونَ مَا لَا تَفْعَلُونَ﴾"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: ضع علامة (√) أو (×): ناقص التصرف ما تأتي منه صيغة واحدة أو صيغتان فقط.",
+                        options: [
+                            "عبارة خاطئة (×) - بل ما تأتي منه صيغتان فقط (الماضي والمضارع، أو المضارع والأمر)، أما الصيغة الواحدة فجامد",
+                            "عبارة صحيحة (√)"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+
+            // ================= القسم الثالث: المطالعة والنصوص (4 دروس) =================
+            {
+                id: 17,
+                unit: "mutalaa",
+                title: "مطالعة: الانتماء والمواطنة من منظور إسلامي",
+                pages: "ص 137 - 146",
+                desc: "مفهوم الانتماء والمواطنة والفرق بينهما، حقوق المواطن والوطن، صور المواطنة في السيرة (حب مكة، وثيقة المدينة، عهد نجران)، وروافد الانتماء.",
+                summary: [
+                    {
+                        heading: "أولاً: مفهوم الانتماء والمواطنة وحقوقهما",
+                        points: [
+                            "<strong>الانتماء:</strong> الانتساب المقترن بالوالاء والتقدير لشيء ما (ديني، وطني، أسري)، وهو <strong>أعم</strong> من المواطنة.",
+                            "<strong>المواطنة:</strong> الانتماء إلى الوطن انتماءً يتمتع فيه المواطن بالمساواة الكاملة في الحقوق والواجبات وأمام القانون دون تمييز، وهي <strong>أخص</strong> من الانتماء.",
+                            "<strong>حقوق الوطن على المواطن:</strong> بذل النفس والنفيس للمحافظة عليه، وحمايته من التلوث البيئي، وصيانة العقول من الشطط الفكري. <strong>وحقوق المواطن على وطنه:</strong> المساواة في تكافؤ الفرص، وعدم التمييز، وتحقيق التكافل الاجتماعي."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: صور المواطنة في الإسلام وروافدها",
+                        points: [
+                            "<strong>1. الحرية الدينية:</strong> ﴿لَا إِكْرَاهَ فِي الدِّينِ﴾. <strong>2. حب الرسول ﷺ لمكة:</strong> لم تكن هجرته هجرًا للوطن بل قال: «والله إنك لخير أرض الله...»، ودعا للمدينة بالبركة. <strong>3. وثيقة المدينة:</strong> أول دستور مدني يرسخ التعايش والمواطنة. <strong>4. عهد أهل نجران:</strong> كفل لهم الأمان على أنفسهم وأموالهم وكنائسهم.",
+                            "<strong>روافد الانتماء:</strong> دور العبادة، المعهد والمدرسة، المجتمع المدني، والإعلام المسموع والمرئي والمقروء."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: المواطنة بالنسبة للانتماء:",
+                        options: [
+                            "أخص",
+                            "أعم",
+                            "تباين الانتماء",
+                            "صنو الانتماء"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: يُعد الدفاع عن قضايا الوطن في المنتديات العالمية من قبيل الانتماء:",
+                        options: [
+                            "السياسي",
+                            "الاجتماعي",
+                            "القبلي",
+                            "الاقتصادي"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: أي مما يأتي ليس من حقوق المواطن على وطنه؟",
+                        options: [
+                            "حماية الوطن من كل عدوان (فهذا من واجبات المواطن تجاه وطنه)",
+                            "المساواة في تكافؤ الفرص",
+                            "عدم التمييز بين جميع أبناء الوطن",
+                            "التكافل الاجتماعي"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: ما مرادف (أُرسيت) ومضاد (الإكراه) في قولنا: «في أول دستور للدولة الإسلامية أُرسيت دعائم منها: عدم الإكراه في الدين»؟",
+                        options: [
+                            "ثُبِّتت / الاختيار والرضا",
+                            "هُدمت / الإجبار",
+                            "نُقلت / القهر",
+                            "تأخرت / الحرية"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 18,
+                unit: "mutalaa",
+                title: "مطالعة: الأزهر حصن الدين واللغة",
+                pages: "ص 147 - 155",
+                desc: "نشأة الجامع الأزهر وتطور مناهجه، فضله في حماية الدين واللغة، أعلام النهضة الأزهرية، لقب الإمام الأكبر، ومواقفه في القضايا المعاصرة.",
+                summary: [
+                    {
+                        heading: "أولاً: نشأة الأزهر وفضله العلمي",
+                        points: [
+                            "<strong>النشأة:</strong> أرسى حجر أساسه <strong>جوهر الصقلي</strong> في 24 جمادى الأولى 359هـ / أبريل 970م، وسُمي بالأزهر نسبة إلى السيدة فاطمة الزهراء رضي الله عنها. وأعيد افتتاحه في عهد الظاهر بيبرس على المذهب السني.",
+                            "<strong>علماؤه القدامى:</strong> الحافظ ابن حجر، جلال الدين السيوطي، وجمال الدين ابن منظور."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: رواد النهضة الأزهرية ولقب الإمام الأكبر",
+                        points: [
+                            "<strong>رواد النهضة:</strong> (1) <strong>الشيخ حسن العطار</strong> (أول من نادى بالإصلاح والتجديد)، (2) <strong>رفاعة الطهطاوي</strong> (مؤلف تخليص الإبريز ومؤسس مدرسة الألسن)، (3) <strong>الشيخ محمد عبده</strong> (مؤسس جريدة العروة الوثقى مع الأفغاني وأول مفتٍ للديار المصرية)، (4) <strong>سعد زغلول</strong> (زعيم ثورة 1919 ومؤسس حزب الوفد).",
+                            "<strong>مشيخة الأزهر:</strong> أول شيخ للأزهر هو <strong>الشيخ محمد عبد الله الخراشي</strong> (1679م)، وأول من لُقِّب بـ (الإمام الأكبر) في العصر الحديث هو <strong>الشيخ محمود شلتوت</strong>، ويشغلها حاليًا فضيلة الإمام الأكبر أ.د/ أحمد الطيب منذ 2010م. وعقد الأزهر 12 مؤتمرًا لنصرة القضية الفلسطينية والقدس."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: أرسى حجر أساس الجامع الأزهر الشريف بمدينة القاهرة:",
+                        options: [
+                            "جوهر الصقلي",
+                            "صلاح الدين الأيوبي",
+                            "الملك الصالح",
+                            "القائم بأمر الله الفاطمي"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: ليس من العلماء الذين تخرجوا في الأزهر في العصر المملوكي:",
+                        options: [
+                            "الخليل بن أحمد الفراهيدي",
+                            "الحافظ ابن حجر",
+                            "جلال الدين السيوطي",
+                            "جمال الدين ابن منظور"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: أول شيخ للأزهر الشريف هو الشيخ:",
+                        options: [
+                            "محمد عبد الله الخراشي",
+                            "عبد الله الشبراوي",
+                            "أحمد الدمنهوري",
+                            "حسن العطار"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: ما معنى كلمة (الخافقين) ومضاد (الصافي)؟",
+                        options: [
+                            "المشرق والمغرب / الكَدِر",
+                            "الشمال والجنوب / النقي",
+                            "البر والبحر / الرائق",
+                            "السماء والأرض / الخالص"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 19,
+                unit: "mutalaa",
+                title: "مطالعة: من رواد الحضارة الإسلامية",
+                pages: "ص 156 - 164",
+                desc: "إسهامات العلماء المسلمين ومناهجهم التجريبية: جابر بن حيان (الكيمياء)، أبو بكر الرازي (الطب)، الحسن بن الهيثم (الفيزياء والبصريات)، والخوارزمي (الجبر والحساب).",
+                summary: [
+                    {
+                        heading: "أعلام الحضارة الإسلامية وإنجازاتهم",
+                        points: [
+                            "<strong>1. جابر بن حيان (ت 198هـ):</strong> أبو الكيمياء، أقامها على المنهج التجريبي («عليك بالتجربة لتصل إلى المعرفة»)، ومن مؤلفاته: (الخواص الكبير، الاستتمام، الاستيفاء).",
+                            "<strong>2. أبو بكر الرازي (ت 320هـ):</strong> أعظم أطباء المسلمين، أول من أدخل المركبات الكيميائية في العلاج وابتكر في جراحة العيون وخيوط الجراحة، ومن مؤلفاته (الطب الروحاني) و(الحاوي) الذي ظل مرجع أوروبا 400 عام.",
+                            "<strong>3. الحسن بن الهيثم (ولد 354هـ بالبصرة):</strong> رائد الفيزياء والبصريات، صحح نظرية الإبصار وأثبت أن الرؤية تتم بانعكاس الضوء من الأجسام إلى العين، ومن أعظم كتبه (المناظر).",
+                            "<strong>4. محمد بن موسى الخوارزمي (ت 236هـ):</strong> والد علم الجبر، ولاه المأمون بيت الحكمة، وألف (المختصر في حساب الجبر والمقابلة) و(الجمع والتفريق في الحساب الهندي)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: أول عالم مسلم يُنسب إليه علم الجبر ويلقب بوالد الجبر:",
+                        options: [
+                            "الخوارزمي",
+                            "ابن النفيس",
+                            "ابن خلدون",
+                            "ابن البيطار"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: العالم المسلم الذي وضع نظرية (انعكاس الضوء) وألف كتاب (المناظر):",
+                        options: [
+                            "الحسن بن الهيثم",
+                            "الزهراوي",
+                            "ابن النفيس",
+                            "أبو بكر الرازي"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: صاحب كتاب (الحاوي) في الطب الذي ظل مرجعًا في أوروبا أكثر من 400 عام:",
+                        options: [
+                            "أبو بكر الرازي",
+                            "الحسن بن الهيثم",
+                            "الفارابي",
+                            "ابن النفيس"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: قائل عبارة: «عليك بالتجربة لتصل إلى المعرفة» ورائد علم الكيمياء:",
+                        options: [
+                            "جابر بن حيان",
+                            "الزهراوي",
+                            "الحسن بن الهيثم",
+                            "الخوارزمي"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 20,
+                unit: "mutalaa",
+                title: "نصوص: الكتاب (للشاعر أحمد شوقي) والحث على السفر (لإسماعيل صبري)",
+                pages: "ص 165 - 183",
+                desc: "دراسة نص (الكتاب) لأمير الشعراء أحمد شوقي، ونص (الحث على السفر) لشيخ الشعراء إسماعيل صبري، وتحليل الألفاظ والصور الجمالية.",
+                summary: [
+                    {
+                        heading: "أولاً: نص (الكتاب) لأمير الشعراء أحمد شوقي",
+                        points: [
+                            "<strong>التعريف بالشاعر:</strong> أحمد شوقي (1868 - 1932م)، لُقِّب بأمير الشعراء سنة 1927م، وله ديوان (الشوقيات)، وينتمي لمدرسة المحافظين.",
+                            "<strong>أهم الأفكار والمعاني:</strong> (1) الكتاب أوفى صديق لا يعيب صاحبه ولا يبحث عن عيوبه (<em>بدَّل</em>: غيَّر، <em>عابًا</em>: عيبًا)، (2) منافع الكتاب: يجدد المعارف ويكسو صاحبه الفضل (<em>أخلقته</em>: أبليته من كثرة القراءة، <em>حِلى</em>: صفات حميدة، <em>اقتضابًا</em>: اختصارًا)، (3) الدعوة إلى حسن اختيار الكتب كما نختار الأصدقاء الصالحين (<em>اللباب</em>: الخالص من كل شيء)."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: نص (الحث على السفر) لإسماعيل صبري باشا",
+                        points: [
+                            "<strong>التعريف بالشاعر:</strong> إسماعيل صبري (1854 - 1923م)، لُقِّب بـ (شيخ الشعراء).",
+                            "<strong>مضمون النص:</strong> يدعو الشاعر طلاب العلا إلى الجد والسعي والترحال في طلب العلم والرزق وعدم الركون إلى الكسل والثواء (الإقامة)، مبينًا أن الأرض والفضاء كتاب مفتوح للعاقل اللبيب."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: دلل الشاعر أحمد شوقي على استبدال الكتب بالصحاب بأدلة صريحة ليس من بينها:",
+                        options: [
+                            "الكتاب خير جليس (فهذا المعنى للمتنبي ولم يرد صريحًا بألفاظ شوقي)",
+                            "الكتاب صديق وفي",
+                            "الكتاب لا يخالف قارئه",
+                            "الكتاب لا يعيب صاحبه"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: في قول أحمد شوقي: «لم أجد لي وافيًا إلا الكتابا» أسلوب قصر يفيد:",
+                        options: [
+                            "التأكيد والتخصيص",
+                            "النصح",
+                            "التحديد",
+                            "التعجب"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: العلاقة بين (أخلق، جدد) في قول شوقي «كلما أخلقته جددني» عالقة:",
+                        options: [
+                            "التضاد (طباق يبرز المعنى ويؤكده)",
+                            "الترادف",
+                            "التعليل",
+                            "التفسير"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٤: ما المعنى السياقي لكلمة (يطوي) في قول شوقي «يطوي الأحاديث اقتضابًا»؟",
+                        options: [
+                            "يختصر ويوجز",
+                            "يُسهب ويُطيل",
+                            "يُطنب",
+                            "يُخفي"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+
+            // ================= القسم الرابع: فنون الكتابة والإملاء (2 درس) =================
+            {
+                id: 21,
+                unit: "kitaba",
+                title: "فنون الإنشاء: التقرير ورسائل التواصل الاجتماعي",
+                pages: "ص 195 - 210",
+                desc: "تعريف التقرير وأنواعه وعناصره الفنية، وضوابط كتابة رسائل التواصل الاجتماعي الهادفة والأدب في الحوار الرقمي.",
+                summary: [
+                    {
+                        heading: "أولاً: فن كتابة التقرير",
+                        points: [
+                            "<strong>تعريف التقرير:</strong> لون من ألوان التعبير الوظيفي يعرض فيه الكاتب حقائق ومعلومات ومشاهدات حول موضوع أو رحلة أو ندوة بأسلوب علمي موضوعي دقيق.",
+                            "<strong>عناصر التقرير:</strong> (1) العنوان، (2) المقدمة (الزمان والمكان والهدف)، (3) العرض (تفاصيل المشاهدات والإيجابيات والسلبيات)، (4) الخاتمة (التوصيات والمقترحات والتوقيع)."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: رسائل التواصل الاجتماعي",
+                        points: [
+                            "<strong>ضوابطها:</strong> التثبت من صحة الأخبار قبل نشرها (﴿فَتَبَيَّنُوا﴾)، الالتزام باللغة العربية السليمة، احترام آداب الحوار وتجنب التنمر والشائعات، واستثمار المنصات في نشر العلم والقيم الإيجابية."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: يُعد فن كتابة التقرير من ألوان التعبير:",
+                        options: [
+                            "الوظيفي الموضوعي",
+                            "الإبداعي الخيالي",
+                            "الشعري الغنائي",
+                            "القصصي الرمزي"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تشتمل خاتمة التقرير الجيد على:",
+                        options: [
+                            "التوصيات والمقترحات والتوقيع",
+                            "تحديد الزمان والمكان فقط",
+                            "الأبيات الشعرية والخيال",
+                            "سرد تفاصيل الرحلة من البداية"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: من أهم الضوابط الشرعية والأخلاقية عند استخدام رسائل التواصل الاجتماعي:",
+                        options: [
+                            "التثبت من صحة الأخبار قبل نشرها والالتزام بأدب الحوار",
+                            "نشر كل ما يصل إلينا بسرعة",
+                            "استخدام الألفاظ العامية والرموز الغامضة",
+                            "التعصب للرأي الشخصي"
+                        ],
+                        correct: 0
+                    }
+                ]
+            },
+            {
+                id: 22,
+                unit: "kitaba",
+                title: "قواعد الإملاء: الهمزة المتوسطة والهمزة المتطرفة",
+                pages: "ص 211 - 235",
+                desc: "قاعدة أقوى الحركات في رسم الهمزة المتوسطة (على الألف والواو والياء والسطر)، وقواعد رسم الهمزة المتطرفة.",
+                summary: [
+                    {
+                        heading: "أولاً: الهمزة المتوسطة وقاعدة أقوى الحركات",
+                        points: [
+                            "<strong>ترتيب الحركات من الأقوى للأضعف:</strong> (1) <strong>الكسرة</strong> (وتناسبها النبرة / الياء: <em>سُئِل، فِئَة</em>)، (2) <strong>الضمة</strong> (وتناسبها الواو: <em>مُؤْمن، يَؤُمُّ</em>)، (3) <strong>الفتحة</strong> (وتناسبها الألف: <em>سَأَل، يَأْخذ</em>)، (4) <strong>السكون</strong> (أضعفها).",
+                            "<strong>حالات خاصة:</strong> تُرسم الهمزة المتوسطة مفردة على السطر إذا كانت مفتوحة بعد ألف مد (<em>قراءَة، تساؤُل ← على واو، عباءَة ← على السطر</em>) أو بعد واو مد ساكنة (<em>مروءَة، سموءَل</em>)."
+                        ]
+                    },
+                    {
+                        heading: "ثانيًا: الهمزة المتطرفة (في آخر الكلمة)",
+                        points: [
+                            "يُنظر فيها إلى <strong>حركة الحرف الذي قبلها فقط</strong> دون النظر لحركة الهمزة نفسها:",
+                            "• إن كان ما قبلها مكسورًا رُسمت على الياء (<em>شاطِئ، قارِئ</em>).",
+                            "• إن كان ما قبلها مضمومًا رُسمت على الواو (<em>تباطُؤ، لؤلُؤ</em>).",
+                            "• إن كان ما قبلها مفتوحًا رُسمت على الألف (<em>قرَأ، بدَأ</em>).",
+                            "• إن كان ما قبلها ساكنًا (صحيحًا أو حرف مد) رُسمت مفردة على السطر (<em>جُزْء، عِبْء، سماء، هدوء، شيء</em>)."
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        q: "س١: تُرسم الهمزة المتوسطة في كلمة (مُؤْمن) على الواو لأن:",
+                        options: [
+                            "الهمزة ساكنة وما قبلها مضموم، والضمة أقوى من السكون",
+                            "الهمزة مضمومة وما قبلها ساكن",
+                            "الهمزة مفتوحة وما قبلها مكسور",
+                            "الهمزة متطرفة"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٢: تُرسم الهمزة في كلمة (شاطِئ) على الياء (نبرة) لأن:",
+                        options: [
+                            "الهمزة متطرفة وما قبلها مكسور",
+                            "الهمزة مكسورة وما قبلها ساكن",
+                            "الهمزة متوسطة",
+                            "ما قبلها حرف مد"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: "س٣: تخير الرسم الإملائي الصحيح للكلمات الآتية:",
+                        options: [
+                            "قراءة - مروءة - عبء - تباطؤ",
+                            "قرائة - مروئة - عبئ - تباطء",
+                            "قراءه - مروؤة - عبأ - تباطئ",
+                            "قرأة - مروءة - عبء - تباطأ"
+                        ],
+                        correct: 0
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. إدارة حالة التطبيق والتخزين في الذاكرة
+        // ==========================================
+        const appState = {
+            studentName: "",
+            studentClass: "",
+            soundEnabled: true,
+            currentFilter: "all",
+            currentLessonId: null,
+            progress: {}
+        };
+
+        const POSITIVE_MESSAGES = [
+            "ممتاز! إجابة لغوية دقيقة، أحسنت يا بطل!",
+            "رائع جدًا! بارك الله في علمك وفصاحتك!",
+            "ما شاء الله! إجابة موفقة، استمر في التفوق!",
+            "أحسنت صنعًا! «إِنَّا أَنزَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ»!"
+        ];
+
+        const ENCOURAGING_MESSAGES = [
+            "لا بأس! حاول مرة أخرى في السؤال القادم، أنت قادر على النجاح!",
+            "لا تستسلم! راجع القاعدة النحوية أو الصرفية وستصيب في المرة القادمة!",
+            "كل محاولة تقربك أكثر من الإتقان، واصل بثقة!",
+            "اقرأ الملخص بتركيز وستكون إجابتك القادمة صحيحة بإذن الله!"
+        ];
+
+        // ==========================================
+        // 3. المؤثرات الصوتية (Tone.js)
+        // ==========================================
+        let synth = null;
+        async function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                await Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        async function playSuccessSound() {
+            if (!appState.soundEnabled) return;
+            try {
+                await initAudio();
+                const now = Tone.now();
+                synth.triggerAttackRelease("C5", "16n", now);
+                synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                synth.triggerAttackRelease("G5", "16n", now + 0.16);
+                synth.triggerAttackRelease("C6", "8n", now + 0.24);
+            } catch (e) {}
+        }
+
+        async function playErrorSound() {
+            if (!appState.soundEnabled) return;
+            try {
+                await initAudio();
+                const now = Tone.now();
+                synth.triggerAttackRelease("E4", "16n", now);
+                synth.triggerAttackRelease("C4", "8n", now + 0.12);
+            } catch (e) {}
+        }
+
+        async function playVictoryFanfare() {
+            if (!appState.soundEnabled) return;
+            try {
+                await initAudio();
+                const now = Tone.now();
+                const notes = ["C5", "E5", "G5", "C6", "G5", "C6"];
+                notes.forEach((note, idx) => {
+                    synth.triggerAttackRelease(note, idx === notes.length - 1 ? "4n" : "16n", now + idx * 0.11);
+                });
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            const btn = document.getElementById("sound-toggle-btn");
+            btn.innerHTML = appState.soundEnabled
+                ? '<i class="fas fa-volume-up text-emerald-600"></i>'
+                : '<i class="fas fa-volume-mute text-slate-400"></i>';
+        }
+
+        // ==========================================
+        // 4. التنقل بين الشاشات
+        // ==========================================
+        function handleStartLearning(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById("student-name").value.trim();
+            const classInput = document.getElementById("student-class").value.trim();
+            const errBox = document.getElementById("welcome-error");
+
+            if (!nameInput || !classInput) {
+                errBox.textContent = "يرجى إدخال اسم الطالب والفصل للمتابعة.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            errBox.classList.add("hidden");
+            appState.studentName = nameInput;
+            appState.studentClass = classInput;
+
+            initAudio();
+
+            document.getElementById("header-student-info").textContent = `${nameInput} (${classInput})`;
+            document.getElementById("welcome-banner-name").textContent = `أهلاً بك يا ${nameInput}! 👋`;
+
+            document.getElementById("welcome-view").classList.add("hidden");
+            document.getElementById("main-header").classList.remove("hidden");
+            showLessonsView();
+        }
+
+        function showLessonsView() {
+            document.getElementById("lesson-detail-view").classList.add("hidden");
+            document.getElementById("results-view").classList.add("hidden");
+            document.getElementById("back-to-lessons-btn").classList.add("hidden");
+            document.getElementById("lessons-view").classList.remove("hidden");
+            updateGlobalStats();
+            renderLessonsGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterUnit(unitKey) {
+            appState.currentFilter = unitKey;
+            document.querySelectorAll(".unit-tab").forEach(btn => {
+                btn.classList.remove("bg-emerald-600", "text-white", "shadow-sm");
+                btn.classList.add("bg-white", "text-slate-700");
+            });
+            const activeBtn = document.getElementById(`tab-${unitKey}`);
+            activeBtn.classList.remove("bg-white", "text-slate-700");
+            activeBtn.classList.add("bg-emerald-600", "text-white", "shadow-sm");
+            renderLessonsGrid();
+        }
+
+        function updateGlobalStats() {
+            let completedCount = 0;
+            let totalScore = 0;
+            let badgesCount = 0;
+
+            Object.values(appState.progress).forEach(p => {
+                if (p.completed) {
+                    completedCount++;
+                    totalScore += p.score;
+                    if (p.maxScore > 0 && (p.score / p.maxScore) >= 0.8) {
+                        badgesCount++;
+                    }
+                }
+            });
+
+            document.getElementById("stat-completed").textContent = `${completedCount}/${LESSONS_DATA.length}`;
+            document.getElementById("stat-score").textContent = totalScore;
+            document.getElementById("stat-badges").textContent = badgesCount;
+            document.getElementById("header-total-points").textContent = totalScore;
+        }
+
+        function renderLessonsGrid() {
+            const grid = document.getElementById("lessons-grid");
+            grid.innerHTML = "";
+
+            const filtered = appState.currentFilter === "all"
+                ? LESSONS_DATA
+                : LESSONS_DATA.filter(l => l.unit === appState.currentFilter);
+
+            filtered.forEach(lesson => {
+                const unitMeta = UNITS_META[lesson.unit];
+                const prog = appState.progress[lesson.id];
+                const isCompleted = prog && prog.completed;
+                const badgeColors = {
+                    sky: "bg-sky-100 text-sky-800 border-sky-200",
+                    amber: "bg-amber-100 text-amber-800 border-amber-200",
+                    emerald: "bg-emerald-100 text-emerald-800 border-emerald-200",
+                    purple: "bg-purple-100 text-purple-800 border-purple-200"
+                };
+
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm card-hover flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${badgeColors[unitMeta.color]}">
+                                <i class="fas ${unitMeta.icon} ml-1"></i> ${unitMeta.name.split(":")[1].trim()}
+                            </span>
+                            ${isCompleted
+                                ? `<span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center gap-1"><i class="fas fa-check-circle"></i> ${prog.score}/${prog.maxScore}</span>`
+                                : `<span class="text-xs font-bold text-slate-400">${lesson.pages}</span>`
+                            }
+                        </div>
+                        <div class="flex items-start gap-3 mb-3">
+                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br ${unitMeta.gradient} text-white font-black flex items-center justify-center shrink-0 shadow-sm">
+                                ${lesson.id}
+                            </div>
+                            <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${lesson.title}</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-5">${lesson.desc}</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500">
+                            <i class="fas fa-question-circle text-emerald-600 ml-1"></i> ${lesson.questions.length} أسئلة (${lesson.questions.length * 2} درجة)
+                        </span>
+                        <button onclick="openLesson(${lesson.id})" class="px-5 py-2.5 rounded-xl bg-gradient-to-l ${unitMeta.gradient} text-white font-bold text-sm shadow hover:opacity-95 transition flex items-center gap-2 cursor-pointer">
+                            <span>${isCompleted ? "مراجعة الدرس" : "ابدأ الدرس"}</span>
+                            <i class="fas fa-arrow-left text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 5. عرض الدرس الفردي والاختبار التفاعلي
+        // ==========================================
+        function openLesson(lessonId) {
+            appState.currentLessonId = lessonId;
+            const lesson = LESSONS_DATA.find(l => l.id === lessonId);
+            if (!lesson) return;
+
+            const unitMeta = UNITS_META[lesson.unit];
+
+            if (!appState.progress[lessonId]) {
+                appState.progress[lessonId] = {
+                    completed: false,
+                    score: 0,
+                    maxScore: lesson.questions.length * 2,
+                    answers: {}
+                };
+            }
+
+            const headerCard = document.getElementById("lesson-header-card");
+            headerCard.className = `rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 bg-gradient-to-l ${unitMeta.gradient}`;
+            document.getElementById("lesson-unit-badge").innerHTML = `<i class="fas ${unitMeta.icon} ml-1"></i> ${unitMeta.name}`;
+            document.getElementById("lesson-pages-badge").textContent = `الدرس رقم ${lesson.id} • ${lesson.pages}`;
+            document.getElementById("lesson-title").textContent = lesson.title;
+            document.getElementById("lesson-subtitle").textContent = lesson.desc;
+
+            const summaryContainer = document.getElementById("lesson-summary-content");
+            summaryContainer.innerHTML = lesson.summary.map(sec => `
+                <div class="bg-slate-50/80 rounded-2xl p-5 border border-slate-200/70">
+                    <h4 class="text-base sm:text-lg font-extrabold text-emerald-950 mb-3 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                        ${sec.heading}
+                    </h4>
+                    <ul class="space-y-2.5 text-sm sm:text-base text-slate-700 pr-4 list-disc marker:text-emerald-600">
+                        ${sec.points.map(pt => `<li class="leading-relaxed">${pt}</li>`).join("")}
+                    </ul>
+                </div>
+            `).join("");
+
+            renderLessonQuestions(lesson);
+
+            document.getElementById("lessons-view").classList.add("hidden");
+            document.getElementById("results-view").classList.add("hidden");
+            document.getElementById("quiz-validation-msg").classList.add("hidden");
+            document.getElementById("back-to-lessons-btn").classList.remove("hidden");
+            document.getElementById("lesson-detail-view").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderLessonQuestions(lesson) {
+            const container = document.getElementById("questions-container");
+            const lessonProg = appState.progress[lesson.id];
+            container.innerHTML = "";
+
+            lesson.questions.forEach((item, qIdx) => {
+                const answeredIdx = lessonProg.answers[qIdx];
+                const isAnswered = answeredIdx !== undefined;
+
+                const qBox = document.createElement("div");
+                qBox.id = `question-box-${qIdx}`;
+                qBox.className = "p-5 sm:p-6 rounded-2xl border-2 border-slate-200/90 bg-slate-50/40 transition-all";
+
+                let optionsHtml = item.options.map((opt, optIdx) => {
+                    let btnClass = "border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-800";
+                    let iconHtml = `<span class="w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs font-extrabold shrink-0">${["أ", "ب", "ج", "د"][optIdx] || optIdx + 1}</span>`;
+
+                    if (isAnswered) {
+                        if (optIdx === item.correct) {
+                            btnClass = "border-emerald-500 bg-emerald-50 text-emerald-950 font-bold ring-2 ring-emerald-500/20";
+                            iconHtml = `<span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fas fa-check"></i></span>`;
+                        } else if (optIdx === answeredIdx && answeredIdx !== item.correct) {
+                            btnClass = "border-rose-400 bg-rose-50 text-rose-900 font-bold";
+                            iconHtml = `<span class="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs shrink-0"><i class="fas fa-times"></i></span>`;
+                        } else {
+                            btnClass = "border-slate-200 bg-slate-100/70 text-slate-400 opacity-75";
+                        }
+                    }
+
+                    return `
+                        <button type="button"
+                            onclick="selectAnswer(${lesson.id}, ${qIdx}, ${optIdx})"
+                            ${isAnswered ? "disabled" : ""}
+                            class="w-full text-right p-4 rounded-xl border-2 transition flex items-center gap-3 text-sm sm:text-base ${btnClass} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+                            ${iconHtml}
+                            <span class="leading-snug quran-text font-bold">${opt}</span>
+                        </button>
+                    `;
+                }).join("");
+
+                let feedbackBanner = "";
+                if (isAnswered) {
+                    const isRight = answeredIdx === item.correct;
+                    feedbackBanner = isRight
+                        ? `<div class="mt-4 p-3 rounded-xl bg-emerald-100/80 text-emerald-900 text-xs sm:text-sm font-bold flex items-center gap-2"><i class="fas fa-star text-amber-500"></i> إجابة صحيحة! حصلت على درجتين (+2).</div>`
+                        : `<div class="mt-4 p-3 rounded-xl bg-amber-100/80 text-amber-950 text-xs sm:text-sm font-bold flex items-center gap-2"><i class="fas fa-lightbulb text-amber-600"></i> الإجابة الصحيحة هي: <span class="underline">${item.options[item.correct]}</span></div>`;
+                }
+
+                qBox.innerHTML = `
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">${item.q}</h4>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold shrink-0">درجتان</span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3">
+                        ${optionsHtml}
+                    </div>
+                    ${feedbackBanner}
+                `;
+                container.appendChild(qBox);
+            });
+
+            updateLessonQuizProgress(lesson);
+        }
+
+        function selectAnswer(lessonId, qIdx, optIdx) {
+            const lesson = LESSONS_DATA.find(l => l.id === lessonId);
+            const lessonProg = appState.progress[lessonId];
+
+            if (lessonProg.answers[qIdx] !== undefined) return;
+
+            lessonProg.answers[qIdx] = optIdx;
+            const isCorrect = optIdx === lesson.questions[qIdx].correct;
+
+            if (isCorrect) {
+                lessonProg.score += 2;
+                playSuccessSound();
+                triggerSmallConfetti();
+                showToast(POSITIVE_MESSAGES[Math.floor(Math.random() * POSITIVE_MESSAGES.length)], true);
+            } else {
+                playErrorSound();
+                showToast(ENCOURAGING_MESSAGES[Math.floor(Math.random() * ENCOURAGING_MESSAGES.length)], false);
+            }
+
+            renderLessonQuestions(lesson);
+
+            if (!isCorrect) {
+                const box = document.getElementById(`question-box-${qIdx}`);
+                if (box) {
+                    box.classList.add("shake");
+                    setTimeout(() => box.classList.remove("shake"), 450);
+                }
+            }
+        }
+
+        function updateLessonQuizProgress(lesson) {
+            const lessonProg = appState.progress[lesson.id];
+            const totalQ = lesson.questions.length;
+            const answeredCount = Object.keys(lessonProg.answers).length;
+            const pct = totalQ > 0 ? Math.round((answeredCount / totalQ) * 100) : 0;
+
+            document.getElementById("quiz-progress-bar").style.width = `${pct}%`;
+            document.getElementById("quiz-progress-text").textContent = `${answeredCount}/${totalQ}`;
+            document.getElementById("live-lesson-score").textContent = lessonProg.score;
+        }
+
+        function triggerSmallConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 45,
+                    spread: 60,
+                    origin: { y: 0.75 }
+                });
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(message, isSuccess) {
+            const toast = document.getElementById("feedback-toast");
+            const box = document.getElementById("feedback-toast-box");
+            const icon = document.getElementById("feedback-toast-icon");
+            const text = document.getElementById("feedback-toast-text");
+
+            box.className = isSuccess
+                ? "px-6 py-3.5 rounded-2xl shadow-2xl font-extrabold text-sm sm:text-base flex items-center gap-3 border-2 bg-emerald-600 text-white border-emerald-300"
+                : "px-6 py-3.5 rounded-2xl shadow-2xl font-extrabold text-sm sm:text-base flex items-center gap-3 border-2 bg-amber-500 text-white border-amber-200";
+
+            icon.className = isSuccess ? "fas fa-check-circle text-xl" : "fas fa-heart text-xl";
+            text.textContent = message;
+
+            toast.classList.remove("hidden");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 2600);
+        }
+
+        // ==========================================
+        // 6. إنهاء الاختبار وعرض صفحة النتائج
+        // ==========================================
+        function finishLessonQuiz() {
+            const lesson = LESSONS_DATA.find(l => l.id === appState.currentLessonId);
+            const lessonProg = appState.progress[lesson.id];
+            const totalQ = lesson.questions.length;
+            const answeredCount = Object.keys(lessonProg.answers).length;
+
+            if (answeredCount < totalQ) {
+                const msgBox = document.getElementById("quiz-validation-msg");
+                msgBox.classList.remove("hidden");
+                msgBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                playErrorSound();
+                return;
+            }
+
+            document.getElementById("quiz-validation-msg").classList.add("hidden");
+            lessonProg.completed = true;
+            updateGlobalStats();
+
+            const correctCount = lessonProg.score / 2;
+            const wrongCount = totalQ - correctCount;
+            const maxScore = totalQ * 2;
+            const percentage = Math.round((lessonProg.score / maxScore) * 100);
+
+            document.getElementById("res-student-name").textContent = appState.studentName;
+            document.getElementById("res-student-class").textContent = appState.studentClass;
+            document.getElementById("res-lesson-title").textContent = lesson.title;
+            document.getElementById("res-total-q").textContent = totalQ;
+            document.getElementById("res-correct-q").textContent = correctCount;
+            document.getElementById("res-wrong-q").textContent = wrongCount;
+            document.getElementById("res-percentage").textContent = `${percentage}%`;
+            document.getElementById("res-score").textContent = lessonProg.score;
+            document.getElementById("res-max-score").textContent = maxScore;
+
+            const starsEl = document.getElementById("result-stars");
+            const badgeEl = document.getElementById("result-badge");
+            const titleEl = document.getElementById("result-motivation-title");
+            const descEl = document.getElementById("result-motivation-desc");
+
+            if (percentage >= 90) {
+                starsEl.innerHTML = '<i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>';
+                badgeEl.textContent = "🏆 وسام الأديب الأزهري الذهبي";
+                titleEl.textContent = `ممتاز ومبدع يا ${appState.studentName}!`;
+                descEl.textContent = "أداء استثنائي يدل على إتقانك لقواعد اللغة العربية وفهمك العميق لنصوصها. بارك الله فيك!";
+                playVictoryFanfare();
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 120, spread: 90, origin: { y: 0.6 } });
+                }
+            } else if (percentage >= 70) {
+                starsEl.innerHTML = '<i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star opacity-50"></i>';
+                badgeEl.textContent = "🥈 وسام التفوق والبيان اللغوي";
+                titleEl.textContent = `أحسنت يا ${appState.studentName}!`;
+                descEl.textContent = "نتيجة رائعة جدًا! يمكنك مراجعة الأسئلة التي أخطأت فيها للوصول إلى الدرجة النهائية.";
+                playVictoryFanfare();
+            } else {
+                starsEl.innerHTML = '<i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star opacity-50"></i><i class="far fa-star opacity-50"></i>';
+                badgeEl.textContent = "🌟 وسام المثابرة في لغة الضاد";
+                titleEl.textContent = `بداية طيبة يا ${appState.studentName}!`;
+                descEl.textContent = "لا تتردد في مراجعة ملخص الدرس وقواعده مرة أخرى وإعادة المحاولة لتحقيق أعلى الدرجات!";
+                playSuccessSound();
+            }
+
+            document.getElementById("lesson-detail-view").classList.add("hidden");
+            document.getElementById("results-view").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function reviewCurrentLesson() {
+            openLesson(appState.currentLessonId);
+        }
+
+        function retryCurrentLesson() {
+            const lesson = LESSONS_DATA.find(l => l.id === appState.currentLessonId);
+            if (!lesson) return;
+            appState.progress[lesson.id] = {
+                completed: false,
+                score: 0,
+                maxScore: lesson.questions.length * 2,
+                answers: {}
+            };
+            updateGlobalStats();
+            openLesson(lesson.id);
+        }
+    </script>
+</body>
+</html>
